@@ -1,1 +1,1 @@
-arduino-cli compile --fqbn adafruit:nrf52:feather52840 . && arduino-cli upload -p /dev/ttyUSB0 --fqbn adafruit:nrf52:feather52840  . && arduino-cli monitor -p /dev/ttyUSB0 -c 115200
+arduino-cli compile --fqbn adafruit:nrf52:feather52840 . && arduino-cli upload -p /dev/ttyACM0 --fqbn adafruit:nrf52:feather52840  . && arduino-cli monitor -p /dev/ttyACM0 -c 115200
