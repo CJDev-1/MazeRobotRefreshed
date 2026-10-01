@@ -5,7 +5,7 @@
 
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 
-Adafruit_DCMotor *myMotor = AFMS.getMotor(3);
+Adafruit_DCMotor* myMotor = AFMS.getMotor(1); // Make sure to plug in wires into the correct motor port in the motorshield.
 
 void setup(){
     Serial.begin(115200);
