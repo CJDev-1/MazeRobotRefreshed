@@ -5,7 +5,8 @@
             "includePath": [
                 "${workspaceFolder}/**",
                 "~/Arduino/**",
-                "~/.arduino/**"
+                "~/.arduino/**",
+                "~/.arduino15/**"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",

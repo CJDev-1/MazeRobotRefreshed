@@ -7,7 +7,10 @@ Motor motor = Motor(AFMS, 3); // Make sure to put Motor wires in the correct por
 
 void setup(){
     Serial.begin(115200);
-    
+    if (!AFMS.begin()) {
+        Serial.println("Could not find Motor Shield. Check wiring.");
+        while (1);
+  }
 }
 
 void loop(){
