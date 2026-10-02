@@ -9,8 +9,12 @@ void setup(){
     delay(1000);
     pinMode(13, OUTPUT);
     
-    sensor.begin(0x30, 13);
+    
+    sensor.turnOff();
+    delay(1000);
     sensor.turnOn();
+    sensor.begin(0x30, 13);
+    delay(1000);
 
 }
 

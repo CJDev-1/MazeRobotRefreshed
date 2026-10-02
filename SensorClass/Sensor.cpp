@@ -2,27 +2,27 @@
 
 
 void Sensor::begin(int address, int shutdown){
-    /*
-    sensor = Adafruit_VL53L0X();
 
-    if (address == 0x29 || address >= 0x7F){
+    /**
+     * Must follow the reset of the sensor.
+     * Must follow turnOff turnOn funtions.
+     *  */ 
+    
+    if (address <= 0x29 || address >= 0x7F){
         Serial.println("Error! Address is not in range!");
     }
-    
+
     if(!sensor.begin(address, true)){
         Serial.println("Error! Sensor failed to start.");
         delay(500);
     }
 
     xShut = shutdown;
-    digitalWrite(xShut, LOW); // It is not the shutdown pins fault.
 
-    */
+}
 
-    if(!sensor.begin(0x30, true)){
-        Serial.println("Failed to boot VL53L0x");
-        delay(500);
-    }
+void Sensor::turnOff(){
+    digitalWrite(xShut, LOW);
 }
 
 void Sensor::turnOn(){
