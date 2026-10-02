@@ -35,14 +35,8 @@ int Sensor::read(){
     sensor.rangingTest(&measure);
     
     if(measure.RangeStatus != 0 || measure.RangeStatus != 2){
-        Serial.print("Distance: ");
-        Serial.println(measure.RangeMilliMeter);
+        return measure.RangeMilliMeter
     }
-    else{
-        Serial.println("Errror!");
-    }
-
-
     return 0;
 }
 
