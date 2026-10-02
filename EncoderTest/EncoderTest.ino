@@ -11,9 +11,14 @@ volatile int ticks = 0;
 void interruptA() {
 
   uint32_t currA = micros();
-  
-
-    ticks++;
+  bool motorDir = digitalRead(ENCODER_B);
+  if (lastA < currA){
+    if (motorDir){
+        ticks++;
+    } else {
+        ticks--;
+    }
+  }
   
   lastA = currA;
   digitalWrite(LED_BUILTIN, LOW);
