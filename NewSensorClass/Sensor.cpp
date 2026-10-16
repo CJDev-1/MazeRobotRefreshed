@@ -3,7 +3,6 @@
 
 void Sensor::begin(int address, int shutdown){
 
-    sensor = (shutdown);
 
     /**
      * Must follow the reset of the sensor.
@@ -27,7 +26,8 @@ void Sensor::begin(int address, int shutdown){
     }
 
     xShut = shutdown;
-    sensor.setTimingBudget(50);
+    sensor = Adafruit_VL53L1X(xShut);
+    sensor.setTimingBudget(15);
 
     
 }
@@ -43,28 +43,23 @@ void Sensor::turnOn(){
 
 int Sensor::read(){
 
-        Serial.println("Before dataReady");
-
-        if(sensor.dataReady()){
-            Serial.println("Before Distance");
-            int distance = sensor.distance();
-
-        }
-        /*
-        Serial.println("ready");
-
-        if(distance == -1){
-            return 0;
-        }
-
+    while(!sensor.dataReady()){
         
+        Serial.println("Not ready yet");
+    }
 
-        //sensor.clearInterrupt();
-        */
+    int distance = sensor.distance();
+    sensor.clearInterrupt();
 
+    if(distance == -1)
         return 0;
 
-    }
+    return distance;
+
+
+}
+
+    
     
     
 

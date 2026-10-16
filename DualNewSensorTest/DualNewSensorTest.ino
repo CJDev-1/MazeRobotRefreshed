@@ -67,13 +67,9 @@ void setup(){
 
 void loop(){
 
-
     int distance1;
     int distance2;
 
-    
-
-    
     if(l1x.dataReady() && l1x2.dataReady()){
         
         distance1 = l1x.distance();
@@ -94,7 +90,6 @@ void loop(){
 
         l1x.clearInterrupt();
         l1x2.clearInterrupt();
-        
 
         delay(1000);
 
