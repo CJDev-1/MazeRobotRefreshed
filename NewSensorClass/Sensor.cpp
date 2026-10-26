@@ -1,33 +1,39 @@
 #include "Sensor.h"
 
+void Sensor::setShutdown(int shutdown){
+    xShut = shutdown;
+}
 
-void Sensor::begin(int address, int shutdown){
+void Sensor::begin(Adafruit_VL53L1X* sense, int address){
 
 
     /**
-     * Must follow the reset of the sensor.
+     * Must follow the reset of the sensor
      * Must follow turnOff turnOn funtions.
      *  */ 
+
+    
+    sensor = sense;
+
     
     if (address <= 0x29 || address >= 0x7F){
         Serial.println("Error! Address is not in range!");
     }
 
-    if(!sensor.begin(address, &Wire)){
+    if(!sensor->begin(address, &Wire)){
         Serial.println("Error! Sensor failed to start.");
         delay(500);
     }
 
 
-    if (!sensor.startRanging()) {
+    if (!sensor->startRanging()) {
         Serial.print(F("Couldn't start ranging: "));
-        Serial.println(sensor.vl_status);
+        Serial.println(sensor->vl_status);
         delay(200);
     }
 
-    xShut = shutdown;
-    sensor = Adafruit_VL53L1X(xShut);
-    sensor.setTimingBudget(15);
+    
+    sensor->setTimingBudget(100);
 
     
 }
@@ -43,13 +49,13 @@ void Sensor::turnOn(){
 
 int Sensor::read(){
 
-    while(!sensor.dataReady()){
+    while(!sensor->dataReady()){
         
-        Serial.println("Not ready yet");
+        delay(10);
     }
 
-    int distance = sensor.distance();
-    sensor.clearInterrupt();
+    int distance = sensor->distance();
+    sensor->clearInterrupt();
 
     if(distance == -1)
         return 0;
