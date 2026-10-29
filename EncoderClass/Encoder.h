@@ -10,11 +10,11 @@ class Encoder{
         volatile int ticks;
         int pinA;
         int pinB;
-        // bool isReversed (I don't know if we would actually need this yet.)
+        bool isReversed;
 
     public:
         Encoder() = default;
-        void begin(int a, int b);
+        void begin(int a, int b, bool reversed=false);
         void tickInterrupt();
         float getDistance();
         void resetDistance();

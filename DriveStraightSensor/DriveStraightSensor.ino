@@ -1,0 +1,107 @@
+
+#include "Motor.h"
+#include "Sensor.h"
+
+#define LEFTSHUT 13
+#define RIGHTSHUT 12
+
+// test zone 1
+
+Adafruit_MotorShield AFMS = Adafruit_MotorShield();
+
+Motor leftMotor(AFMS, 1);
+Motor rightMotor(AFMS, 3);
+
+Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
+Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
+Sensor leftSensor;
+Sensor rightSensor;
+
+
+// test zone 1
+
+// test zone 2
+
+void driveLeftForward(int speed){
+    leftMotor.setSpeed(speed);
+    leftMotor.move();
+}
+
+void driveRightForward(int speed){
+    rightMotor.setSpeed(speed);
+    rightMotor.move();
+}
+
+// test zone 2
+
+// test zone 3
+
+void stopMotors(){
+    leftMotor.stop();
+    rightMotor.stop();
+}
+
+// test zone 3
+
+
+// test zone 4
+
+void setup(){
+    Serial.begin(115200);
+    Wire.begin();
+
+    pinMode(LEFTSHUT, OUTPUT);
+    pinMode(RIGHTSHUT, OUTPUT);
+
+    leftSensor.setShutdown(LEFTSHUT);
+    rightSensor.setShutdown(RIGHTSHUT);
+
+    leftSensor.turnOff();
+    rightSensor.turnOff();
+    delay(1000);
+
+    leftSensor.turnOn();
+    delay(100);
+    leftSensor.begin(sensorPart1, 0x30);
+    delay(100);
+
+    rightSensor.turnOn();
+    delay(100);
+    rightSensor.begin(sensorPart2, 0x31);
+
+}
+
+// test zone 4
+
+// test zone 5
+
+bool rightCorrected = false;
+
+void loop(){
+
+
+    if(leftSensor.read() < 40){
+        driveLeftForward(115);
+        driveRightForward(85);
+        rightCorrected = false;
+    }
+    else if(rightSensor.read() < 40){
+        driveRightForward(115);
+        driveLeftForward(85);
+        rightCorrected = true;
+    }
+    else {
+        if(rightCorrected){
+            driveRightForward(92);
+            driveLeftForward(107);
+        }
+        else{
+            driveLeftForward(92);
+            driveRightForward(107);
+        }
+    }
+
+
+}
+
+// test zone 5
