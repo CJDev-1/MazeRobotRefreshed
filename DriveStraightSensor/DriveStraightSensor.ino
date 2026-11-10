@@ -3,14 +3,14 @@
 #include "Sensor.h"
 
 #define LEFTSHUT 13
-#define RIGHTSHUT 12
+#define RIGHTSHUT 11
 
 // test zone 1
 
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 
 Motor leftMotor(AFMS, 1);
-Motor rightMotor(AFMS, 3);
+Motor rightMotor(AFMS, 4);
 
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
@@ -62,12 +62,12 @@ void setup(){
 
     leftSensor.turnOn();
     delay(100);
-    leftSensor.begin(sensorPart1, 0x30);
+    leftSensor.begin(&sensorPart1, 0x30);
     delay(100);
 
     rightSensor.turnOn();
     delay(100);
-    rightSensor.begin(sensorPart2, 0x31);
+    rightSensor.begin(&sensorPart2, 0x31);
 
 }
 
@@ -78,7 +78,11 @@ void setup(){
 bool rightCorrected = false;
 
 void loop(){
-
+    Serial.println(leftSensor.read());
+    Serial.println(rightSensor.read());
+    driveLeftForward(100);
+    driveRightForward(100);
+/*
 
     if(leftSensor.read() < 40){
         driveLeftForward(115);
@@ -101,7 +105,7 @@ void loop(){
         }
     }
 
-
+*/
 }
 
 // test zone 5
