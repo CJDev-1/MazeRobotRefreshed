@@ -9,8 +9,8 @@
 
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 
-Motor leftMotor(AFMS, 1);
-Motor rightMotor(AFMS, 4);
+Motor leftMotor; // 1
+Motor rightMotor; // 4
 
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
@@ -50,6 +50,14 @@ void setup(){
     Serial.begin(115200);
     Wire.begin();
 
+    if(!AFMS.begin()){ // Make sure motor battery is plugged in.
+        Serial.println("AFMS Failed to boot!");
+    }
+
+    leftMotor.begin(AFMS.getMotor(1));
+    rightMotor.begin(AFMS.getMotor(4));
+    
+
     pinMode(LEFTSHUT, OUTPUT);
     pinMode(RIGHTSHUT, OUTPUT);
 
@@ -78,11 +86,8 @@ void setup(){
 bool rightCorrected = false;
 
 void loop(){
-    Serial.println(leftSensor.read());
-    Serial.println(rightSensor.read());
-    driveLeftForward(100);
-    driveRightForward(100);
-/*
+
+
 
     if(leftSensor.read() < 40){
         driveLeftForward(115);
@@ -105,7 +110,7 @@ void loop(){
         }
     }
 
-*/
+
 }
 
 // test zone 5
