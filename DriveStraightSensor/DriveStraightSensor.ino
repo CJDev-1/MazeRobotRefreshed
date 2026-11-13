@@ -87,29 +87,34 @@ void setup(){
 
 bool rightCorrected = false;
 
+double distScale = 1.0/8.0; // 10/80 -> 20% of max speed
+
 void loop(){
 
+    int leftDist = leftSensor.read();
+    int rightDist = rightSensor.read();
     
-    if(leftSensor.read() < 40){
-        driveLeftForward(85);
-        driveRightForward(60);
-        rightCorrected = false;
-    }
-    else if(rightSensor.read() < 40){
-        driveRightForward(85);
-        driveLeftForward(60);
-        rightCorrected = true;
-    }
-    else {
-        if(rightCorrected){
-            driveRightForward(73);
-            driveLeftForward(80);
+    if (abs(leftDist - rightDist) > 15){
+        if(leftDist > 80){
+            leftDist = 80;
+        } 
+        if (rightDist > 80) {
+            rightDist = 80;
+        }
+
+        
+
+        if(leftDist > rightDist){
+            driveRightForward(100 + int(leftDist * distScale));
+            driveLeftForward(100 - int(leftDist * distScale));
         }
         else{
-            driveLeftForward(73);
-            driveRightForward(80);
-            
+            driveRightForward(100 - int(rightDist * distScale));
+            driveLeftForward(100 + int(rightDist * distScale));
         }
+    } else{
+        driveLeftForward(100);
+        driveRightForward(100);
     }
 }
 
