@@ -49,7 +49,7 @@ void stopMotors(){
 void setup(){
     Serial.begin(115200);
     Wire.begin();
-
+    
     if(!AFMS.begin()){ // Make sure motor battery is plugged in.
         Serial.println("AFMS Failed to boot!");
     }
@@ -57,12 +57,14 @@ void setup(){
     leftMotor.begin(AFMS.getMotor(1));
     rightMotor.begin(AFMS.getMotor(4));
     
-
+    
     pinMode(LEFTSHUT, OUTPUT);
     pinMode(RIGHTSHUT, OUTPUT);
-
+    
+    
     leftSensor.setShutdown(LEFTSHUT);
     rightSensor.setShutdown(RIGHTSHUT);
+    
 
     leftSensor.turnOff();
     rightSensor.turnOff();
@@ -76,7 +78,7 @@ void setup(){
     rightSensor.turnOn();
     delay(100);
     rightSensor.begin(&sensorPart2, 0x31);
-
+    
 }
 
 // test zone 4
@@ -87,30 +89,28 @@ bool rightCorrected = false;
 
 void loop(){
 
-
-
+    
     if(leftSensor.read() < 40){
-        driveLeftForward(115);
-        driveRightForward(85);
+        driveLeftForward(85);
+        driveRightForward(60);
         rightCorrected = false;
     }
     else if(rightSensor.read() < 40){
-        driveRightForward(115);
-        driveLeftForward(85);
+        driveRightForward(85);
+        driveLeftForward(60);
         rightCorrected = true;
     }
     else {
         if(rightCorrected){
-            driveRightForward(92);
-            driveLeftForward(107);
+            driveRightForward(73);
+            driveLeftForward(80);
         }
         else{
-            driveLeftForward(92);
-            driveRightForward(107);
+            driveLeftForward(73);
+            driveRightForward(80);
+            
         }
     }
-
-
 }
 
 // test zone 5
