@@ -111,7 +111,11 @@ void setup(){
 
 
 const int maxDist = 90;
-int correction = 5;
+float sensorSensitivity = 0.1;
+int maxCorrection = 5;
+
+int correction = 0;
+
 int leftSpeed = 100;
 int rightSpeed = 100;
 int normDist = 35;
@@ -129,36 +133,15 @@ void loop(){
 
     if (running){
 
-        if (leftDist == rightDist){
-            if (abs(leftRead - rightRead) > 20){
-                correction = 5;
-                if (leftRead > rightRead){
-                    driveLeftForward(leftSpeed - correction);
-                    driveRightForward(rightSpeed + correction);
-                    rightCorrected = true;
-                }
-                else{
-                    driveLeftForward(leftSpeed + correction);
-                    driveRightForward(rightSpeed - correction);
-                    rightCorrected = false;
-                }
-            } else {
-                if (rightCorrected){
-                    driveLeftForward(leftSpeed + correction);
-                    driveRightForward(rightSpeed - correction);
-                }
-                else{
-                    driveLeftForward(leftSpeed - correction);
-                    driveRightForward(rightSpeed + correction);
-                }
-                
-            }
-        } else {
-            
-            driveLeftForward(leftSpeed - (leftDist - rightDist));
-            driveRightForward(rightSpeed + (leftDist - rightDist));
+        correction = leftDist - rightDist + (leftRead - rightRead) *  sensorSensitivity;
 
-        }
+        correction = clamp(correction, maxCorrection, -maxCorrection);
+
+            
+        driveLeftForward(leftSpeed - correction);
+        driveRightForward(rightSpeed + correction);
+
+        
 
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
@@ -168,7 +151,6 @@ void loop(){
     } else {
         leftMotor.stop();
         rightMotor.stop();
-        blue.printVal("Sum of Sensor Readings", leftRead + rightRead);
     }
 
     char input = blue.read();

@@ -22,9 +22,9 @@ void setup()
 
 
 void loop(){
-  String lines = blue.read();
-  if(lines != ""){
-    Serial.println(lines);
+  int val = blue.getButtonPressed();
+  if(val != -1){
+    Serial.println(val);
   }
 }
 

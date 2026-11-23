@@ -68,6 +68,65 @@ void Bluetooth::start(){
 
 }
 
+uint8_t Bluetooth::readPacket(BLEUart *ble_uart, uint16_t timeout) 
+{
+  uint16_t origtimeout = timeout, replyidx = 0;
+
+  memset(packetbuffer, 0, 20);
+
+  while (timeout--) {
+    if (replyidx >= 20) break;
+    if ((packetbuffer[1] == 'B') && (replyidx == 5))
+      break;
+
+
+
+    while (ble_uart->available()) {
+      char c =  ble_uart->read();
+      if (c == '!') {
+        replyidx = 0;
+      }
+      packetbuffer[replyidx] = c;
+      replyidx++;
+      timeout = origtimeout;
+    }
+    
+    if (timeout == 0) break;
+    delay(1);
+  }
+
+  packetbuffer[replyidx] = 0;  // null term
+
+  if (!replyidx){  // no data or timeout
+    return 0;
+  }
+  if (packetbuffer[0] != '!')  // doesn't start with '!' packet beginning
+    return 0;
+  
+  // check checksum!
+  uint8_t xsum = 0;
+  uint8_t checksum = packetbuffer[replyidx-1];
+  
+  for (uint8_t i=0; i<replyidx-1; i++) {
+    xsum += packetbuffer[i];
+  }
+  xsum = ~xsum;
+  
+  // checksum passed!
+  return replyidx;
+}
+
+int Bluetooth::getButtonPressed()
+{
+    bool gotPacket = readPacket(&bleuart, 500);
+    Serial.println("Reading packet!");
+    int buttnum;
+    if (gotPacket && packetbuffer[1] == 'B') {
+      buttnum = packetbuffer[2] - '0';
+      return buttnum;
+    }
+  return -1;
+}
 
 void Bluetooth::startAdv()
 {
