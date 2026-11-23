@@ -1,16 +1,17 @@
 #include "Encoder.h"
 
-void Encoder::begin(int a, int b){
+void Encoder::begin(int a, int b, bool reversed){
     pinA = a;
     pinB = b;
+    isReversed = reversed;
     pinMode(pinA, INPUT_PULLUP);
     pinMode(pinB, INPUT_PULLUP);
 }
 
 void Encoder::tickInterrupt(){
     
-    bool goingForward = digitalRead(pinB);
-
+    bool goingForward = (digitalRead(pinB) && !isReversed) || (!digitalRead(pinB) && isReversed);
+    
     if (goingForward){
         ticks++;
     } else {

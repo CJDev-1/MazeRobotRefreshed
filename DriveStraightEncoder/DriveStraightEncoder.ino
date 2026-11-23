@@ -81,10 +81,10 @@ void setup(){
     leftMotor.begin(AFMS.getMotor(1));
     rightMotor.begin(AFMS.getMotor(4));
     leftEncoder.begin(leftA, leftB);
-    rightEncoder.begin(rightA, rightB);
+    rightEncoder.begin(rightA, rightB, true);
 
     attachInterrupt(leftA, leftEncoderTick, RISING);
-    attachInterrupt(leftB, rightEncoderTick, RISING);
+    attachInterrupt(rightA, rightEncoderTick, RISING);
     
     pinMode(LEFTSHUT, OUTPUT);
     pinMode(RIGHTSHUT, OUTPUT);
@@ -119,7 +119,7 @@ int correction = 0;
 int leftSpeed = 100;
 int rightSpeed = 100;
 int normDist = 35;
-bool running = true;
+bool running = false;
 bool rightCorrected = true;
 
 void loop(){
@@ -128,20 +128,18 @@ void loop(){
     int rightRead = rightSensor.read();
 
     float leftDist = leftEncoder.getDistance();
-    float rightDist = leftEncoder.getDistance();
+    float rightDist = rightEncoder.getDistance();
         
 
     if (running){
 
-        correction = leftDist - rightDist + (leftRead - rightRead) *  sensorSensitivity;
+        correction = leftDist - rightDist;
 
         correction = clamp(correction, maxCorrection, -maxCorrection);
 
             
         driveLeftForward(leftSpeed - correction);
         driveRightForward(rightSpeed + correction);
-
-        
 
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
@@ -153,10 +151,12 @@ void loop(){
         rightMotor.stop();
     }
 
-    char input = blue.read();
+    int input = blue.getButtonPressed();
 
-    if(input && input == 's'){
+    if(input == 5){
         running = !running;
+        leftEncoder.resetDistance();
+        rightEncoder.resetDistance();
     }
 
 
