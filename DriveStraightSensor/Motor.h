@@ -14,6 +14,7 @@ class Motor{
         Motor() = default;
         void begin(Adafruit_DCMotor* motorp);
         void setSpeed(int speed);
+        int getSpeed();
         void move();
         void stop();
 };

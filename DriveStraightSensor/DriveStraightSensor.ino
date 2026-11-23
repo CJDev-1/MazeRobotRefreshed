@@ -1,9 +1,12 @@
 
 #include "Motor.h"
 #include "Sensor.h"
+#include "Bluetooth.h"
 
 #define LEFTSHUT 13
 #define RIGHTSHUT 11
+
+
 
 // test zone 1
 
@@ -16,7 +19,7 @@ Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
 Sensor leftSensor;
 Sensor rightSensor;
-
+Bluetooth blue;
 
 
 
@@ -52,6 +55,8 @@ int clamp(int val, int upper, int lower){
 void setup(){
     Serial.begin(115200);
     Wire.begin();
+    blue.start();
+    blue.startAdv();
     
     if(!AFMS.begin()){ // Make sure motor battery is plugged in.
         Serial.println("AFMS Failed to boot!");
@@ -85,23 +90,49 @@ void setup(){
 }
 
 
-int correctionCap = 10;
-int correction = 0;
 
+int correction = 10;
+int leftSpeed = 100;
+int rightSpeed = 100;
+int normDist = 35;
+bool running = true;
 
 void loop(){
 
     int leftDist = leftSensor.read();
     int rightDist = rightSensor.read();
-    
-    if (leftDist > rightDist){
-        correction = clamp(correction + 1, correctionCap, -correctionCap);
-    }
-    else{
-        correction = clamp(correction - 1, correctionCap, -correctionCap);
+
+
+        
+
+    if (running){
+         if(leftDist > rightDist){
+            driveLeftForward(clamp(leftSpeed - (leftDist - normDist)/2, 110, 90));
+            driveRightForward(clamp(rightSpeed + (leftDist - normDist)/2, 110, 90));
+        }
+        else{
+            driveLeftForward(clamp(leftSpeed + (rightDist - normDist)/2, 110, 90));
+            driveRightForward(clamp(rightSpeed - (rightDist - normDist)/2, 110, 90));
+        }
+
+        blue.printVal("Left Distance: ", leftDist);
+
+        blue.printVal("Right Distance: ", rightDist);
+
+        blue.printVal("Left Speed: ", leftMotor.getSpeed());
+
+        blue.printVal("Right Speed: ", rightMotor.getSpeed());
+    } else {
+        leftMotor.stop();
+        rightMotor.stop();
     }
 
-    driveLeftForward(100 - correction);
-    driveRightForward(100 + correction);
+    char input = blue.read();
+
+    if(input && input == 's'){
+        running = !running;
+    }
+
+
 }
 

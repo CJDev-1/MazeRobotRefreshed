@@ -16,6 +16,8 @@ class Bluetooth{
         Bluetooth() = default;
         void start();
         void startAdv();
-        void print(String str);
+        void println(String str);
+        void printVal(String str, int val);
+        String read();
 
 };

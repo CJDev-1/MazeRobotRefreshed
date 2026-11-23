@@ -1,12 +1,17 @@
 
 #include "Motor.h"
 
-Motor::Motor(Adafruit_MotorShield AFMS, int motor_port){
-    motor = AFMS.getMotor(motor_port);
+void Motor::begin(Adafruit_DCMotor* motorp){
+    motor = motorp;
 }
 
 void Motor::setSpeed(int ex_speed){
     speed = ex_speed;
+    motor->setSpeed(speed);
+}
+
+int Motor::getSpeed(){
+    return speed;
 }
 
 void Motor::move(){

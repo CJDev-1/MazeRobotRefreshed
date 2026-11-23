@@ -18,12 +18,14 @@ void setup()
   blue.startAdv();
 
 
+}
 
 
-
-void loop()
-{
-  blue.print("Hi!");
+void loop(){
+  String lines = blue.read();
+  if(lines != ""){
+    Serial.println(lines);
+  }
 }
 
 

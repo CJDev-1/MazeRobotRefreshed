@@ -97,6 +97,18 @@ void Bluetooth::startAdv()
   Bluefruit.Advertising.start(0);                // 0 = Don't stop advertising after n seconds  
 }
 
-void Bluetooth::print(String str){
+void Bluetooth::println(String str){
+  bleuart.println(str);
+}
+void Bluetooth::printVal(String str, int val){
   bleuart.print(str);
+  bleuart.println(val);
+}
+
+String Bluetooth::read(){
+  if (bleuart.available()){
+    return bleuart.readString().substring(0);
+  } else{
+    return "";
+  }
 }

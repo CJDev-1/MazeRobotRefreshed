@@ -1,35 +1,41 @@
 
 #include "Motor.h"
 #include "Encoder.h"
+#include "Sensor.h"
+#include "Bluetooth.h"
 
 #define LEFTSHUT 13
-#define RIGHTSHUT 12
+#define RIGHTSHUT 11
 
-#define leftA 11
+#define leftA 6
+#define rightA 5
 #define leftB 10
-#define rightA 9
-#define rightB 8
+#define rightB 9
+
 
 // test zone 1
 
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 
-Motor leftMotor(AFMS, 1);
-Motor rightMotor(AFMS, 3);
+Motor leftMotor; // 1
+Motor rightMotor; // 4
 
+Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
+Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
+Sensor leftSensor;
+Sensor rightSensor;
 Encoder leftEncoder;
-
 Encoder rightEncoder;
+Bluetooth blue;
 
-void leftTickInterrupt(){
-    leftEncoder.tickInterrupt();}
-void rightTickInterrupt(){
-    rightEncoder.tickInterrupt()
+
+void leftEncoderTick(){
+    leftEncoder.tickInterrupt();
 }
 
-// test zone 1
-
-// test zone 2
+void rightEncoderTick(){
+    rightEncoder.tickInterrupt();
+}
 
 void driveLeftForward(int speed){
     leftMotor.setSpeed(speed);
@@ -41,59 +47,136 @@ void driveRightForward(int speed){
     rightMotor.move();
 }
 
-// test zone 2
 
-// test zone 3
 
 void stopMotors(){
     leftMotor.stop();
     rightMotor.stop();
 }
 
-// test zone 3
 
+int clamp(int val, int upper, int lower){
+    if (val > upper){
+        return upper;
+    }
+    if (val < lower){
+        return lower;
+    }
+    return val;
+}
 
-// test zone 4
 
 void setup(){
     Serial.begin(115200);
     Wire.begin();
+    blue.start();
+    blue.startAdv();
+
 
     
+    if(!AFMS.begin()){ // Make sure motor battery is plugged in.
+        Serial.println("AFMS Failed to boot!");
+    }
 
+    leftMotor.begin(AFMS.getMotor(1));
+    rightMotor.begin(AFMS.getMotor(4));
+    leftEncoder.begin(leftA, leftB);
+    rightEncoder.begin(rightA, rightB);
+
+    attachInterrupt(leftA, leftEncoderTick, RISING);
+    attachInterrupt(leftB, rightEncoderTick, RISING);
+    
+    pinMode(LEFTSHUT, OUTPUT);
+    pinMode(RIGHTSHUT, OUTPUT);
+    
+    
+    leftSensor.setShutdown(LEFTSHUT);
+    rightSensor.setShutdown(RIGHTSHUT);
+    
+
+    leftSensor.turnOff();
+    rightSensor.turnOff();
+    delay(1000);
+
+    leftSensor.turnOn();
+    delay(100);
+    leftSensor.begin(&sensorPart1, 0x30);
+    delay(100);
+
+    rightSensor.turnOn();
+    delay(100);
+    rightSensor.begin(&sensorPart2, 0x31);
+    
 }
 
-// test zone 4
 
-// test zone 5
-
-bool rightCorrected = false;
+const int maxDist = 90;
+int correction = 5;
+int leftSpeed = 100;
+int rightSpeed = 100;
+int normDist = 35;
+bool running = true;
+bool rightCorrected = true;
 
 void loop(){
 
+    int leftRead = leftSensor.read();
+    int rightRead = rightSensor.read();
 
-    if(leftSensor.read() < 40){
-        driveLeftForward(115);
-        driveRightForward(85);
-        rightCorrected = false;
-    }
-    else if(rightSensor.read() < 40){
-        driveRightForward(115);
-        driveLeftForward(85);
-        rightCorrected = true;
-    }
-    else {
-        if(rightCorrected){
-            driveRightForward(92);
-            driveLeftForward(107);
+    float leftDist = leftEncoder.getDistance();
+    float rightDist = leftEncoder.getDistance();
+        
+
+    if (running){
+
+        if (leftDist == rightDist){
+            if (abs(leftRead - rightRead) > 20){
+                correction = 5;
+                if (leftRead > rightRead){
+                    driveLeftForward(leftSpeed - correction);
+                    driveRightForward(rightSpeed + correction);
+                    rightCorrected = true;
+                }
+                else{
+                    driveLeftForward(leftSpeed + correction);
+                    driveRightForward(rightSpeed - correction);
+                    rightCorrected = false;
+                }
+            } else {
+                if (rightCorrected){
+                    driveLeftForward(leftSpeed + correction);
+                    driveRightForward(rightSpeed - correction);
+                }
+                else{
+                    driveLeftForward(leftSpeed - correction);
+                    driveRightForward(rightSpeed + correction);
+                }
+                
+            }
+        } else {
+            
+            driveLeftForward(leftSpeed - (leftDist - rightDist));
+            driveRightForward(rightSpeed + (leftDist - rightDist));
+
         }
-        else{
-            driveLeftForward(92);
-            driveRightForward(107);
-        }
+
+        blue.printVal("Left Distance: ", leftDist);
+        blue.printVal("Right Distance: ", rightDist);
+        blue.printVal("Left Speed: ", leftMotor.getSpeed());
+        blue.printVal("Right Speed: ", rightMotor.getSpeed());
+        
+    } else {
+        leftMotor.stop();
+        rightMotor.stop();
+        blue.printVal("Sum of Sensor Readings", leftRead + rightRead);
+    }
+
+    char input = blue.read();
+
+    if(input && input == 's'){
+        running = !running;
     }
 
 
 }
 
-// test zone 5

@@ -10,6 +10,10 @@ void Motor::setSpeed(int ex_speed){
     motor->setSpeed(speed);
 }
 
+int Motor::getSpeed(){
+    return speed;
+}
+
 void Motor::move(){
     if (speed > 0){
         motor->run(FORWARD);

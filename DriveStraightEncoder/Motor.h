@@ -11,8 +11,10 @@ class Motor{
         int speed;
 
     public:
-        Motor(Adafruit_MotorShield AFMS, int motor_port);
+        Motor() = default;
+        void begin(Adafruit_DCMotor* motorp);
         void setSpeed(int speed);
+        int getSpeed();
         void move();
         void stop();
 };
