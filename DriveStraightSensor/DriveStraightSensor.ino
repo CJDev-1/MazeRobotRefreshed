@@ -18,9 +18,7 @@ Sensor leftSensor;
 Sensor rightSensor;
 
 
-// test zone 1
 
-// test zone 2
 
 void driveLeftForward(int speed){
     leftMotor.setSpeed(speed);
@@ -32,19 +30,24 @@ void driveRightForward(int speed){
     rightMotor.move();
 }
 
-// test zone 2
 
-// test zone 3
 
 void stopMotors(){
     leftMotor.stop();
     rightMotor.stop();
 }
 
-// test zone 3
 
+int clamp(int val, int upper, int lower){
+    if (val > upper){
+        return upper;
+    }
+    if (val < lower){
+        return lower;
+    }
+    return val;
+}
 
-// test zone 4
 
 void setup(){
     Serial.begin(115200);
@@ -81,41 +84,24 @@ void setup(){
     
 }
 
-// test zone 4
 
-// test zone 5
+int correctionCap = 10;
+int correction = 0;
 
-bool rightCorrected = false;
-
-double distScale = 1.0/8.0; // 10/80 -> 20% of max speed
 
 void loop(){
 
     int leftDist = leftSensor.read();
     int rightDist = rightSensor.read();
     
-    if (abs(leftDist - rightDist) > 15){
-        if(leftDist > 80){
-            leftDist = 80;
-        } 
-        if (rightDist > 80) {
-            rightDist = 80;
-        }
-
-        
-
-        if(leftDist > rightDist){
-            driveRightForward(100 + int(leftDist * distScale));
-            driveLeftForward(100 - int(leftDist * distScale));
-        }
-        else{
-            driveRightForward(100 - int(rightDist * distScale));
-            driveLeftForward(100 + int(rightDist * distScale));
-        }
-    } else{
-        driveLeftForward(100);
-        driveRightForward(100);
+    if (leftDist > rightDist){
+        correction = clamp(correction + 1, correctionCap, -correctionCap);
     }
+    else{
+        correction = clamp(correction - 1, correctionCap, -correctionCap);
+    }
+
+    driveLeftForward(100 - correction);
+    driveRightForward(100 + correction);
 }
 
-// test zone 5
