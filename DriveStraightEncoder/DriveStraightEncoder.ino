@@ -120,6 +120,7 @@ int leftSpeed = 100;
 int rightSpeed = 100;
 int normDist = 35;
 bool running = false;
+bool debugEncoders = false;
 bool rightCorrected = true;
 
 void loop(){
@@ -133,13 +134,13 @@ void loop(){
 
     if (running){
 
-        correction = leftDist - rightDist;
+        correction = (leftDist - rightDist) / 4;
 
         correction = clamp(correction, maxCorrection, -maxCorrection);
 
             
-        driveLeftForward(leftSpeed - correction);
-        driveRightForward(rightSpeed + correction);
+        driveLeftForward(leftSpeed);
+        driveRightForward(rightSpeed);
 
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
@@ -159,6 +160,16 @@ void loop(){
         rightEncoder.resetDistance();
     }
 
+    if(input == 1){
+        debugEncoders = !debugEncoders;
+
+    }
+
+
+    if (debugEncoders){
+        blue.printVal("Left Distance: ", leftDist);
+        blue.printVal("Right Distance: ", rightDist);
+    }
 
 }
 

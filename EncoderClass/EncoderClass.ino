@@ -2,8 +2,8 @@
 
 Encoder encoder;
 
-#define pinA 13
-#define pinB 12
+#define pinA 5
+#define pinB 9
 
 void tickInterrupt(){
     encoder.tickInterrupt();
@@ -18,7 +18,7 @@ void setup(){
 
 void loop(){
     Serial.println(encoder.getDistance());
-    if (encoder.getDistance() > 50){
+    if (encoder.getDistance() > 500){
         encoder.resetDistance();
     }
 }
