@@ -92,8 +92,8 @@ void setup(){
 
 
 int correction = 10;
-int leftSpeed = 100;
-int rightSpeed = 100;
+int leftSpeed = 75;
+int rightSpeed = 75;
 int normDist = 35;
 bool running = true;
 
