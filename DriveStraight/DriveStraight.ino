@@ -6,6 +6,7 @@
 #include "Bluetooth32.h"
 
 #define LEFTSHUT A2 // A2
+#define FRONTSHUT A1
 #define RIGHTSHUT A0 // A0
 
 #define leftA 9 // 9
@@ -27,6 +28,7 @@ Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
 
 Sensor leftSensor;
 Sensor rightSensor;
+Sensor frontSensor;
 
 Encoder leftEncoder;
 Encoder rightEncoder;
@@ -52,7 +54,21 @@ void driveRightForward(int speed){
     rightMotor.move();
 }
 
+void turnLeft(int speed){
+    leftMotor.setSpeed(-speed)
+    rightMotor.setSpeed(speed);
+    leftMotor.move();
+    rightMotor.move();
+    delay(speed * 2);
+}
 
+void turnRight(int speed){
+    leftMotor.setSpeed(speed)
+    rightMotor.setSpeed(-speed);
+    leftMotor.move();
+    rightMotor.move();
+    delay(speed * 2);
+}
 
 void stopMotors(){
     leftMotor.stop();
@@ -92,14 +108,16 @@ void setup(){
     
     pinMode(LEFTSHUT, OUTPUT);
     pinMode(RIGHTSHUT, OUTPUT);
-    
+    pinMode(FRONTSHUT, OUTPUT);
     
     leftSensor.setShutdown(LEFTSHUT);
     rightSensor.setShutdown(RIGHTSHUT);
+    frontSensor.setShutdown(FRONTSHUT);
     
 
     leftSensor.turnOff();
     rightSensor.turnOff();
+    frontSensor.turnOff();
     delay(1000);
 
     leftSensor.turnOn();
@@ -110,7 +128,13 @@ void setup(){
     rightSensor.turnOn();
     delay(100);
     rightSensor.begin(&sensorPart2, 0x31);
-    
+    delay(100);
+
+    frontSensor.turnOn();
+    delay(100);
+    frontSensor.begin(&sensorPart2, 0x32);
+    delay(100);
+
 }
 
 
@@ -136,13 +160,18 @@ void loop(){
 
     int leftRead = leftSensor.read();
     int rightRead = rightSensor.read();
+    float frontRead = frontSensor.read();
 
     float leftDist = leftEncoder.getDistance();
     float rightDist = rightEncoder.getDistance();
     
+    
 
     if (running){
 
+        if(frontRead < 60){
+            turnRight();
+        }
 
           encoderCorrection = (leftDist - rightDist) / 4;
           
