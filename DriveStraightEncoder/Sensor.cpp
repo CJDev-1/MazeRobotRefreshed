@@ -33,7 +33,7 @@ void Sensor::begin(Adafruit_VL53L1X* sense, int address){
     }
 
     
-    sensor->setTimingBudget(100);
+    sensor->setTimingBudget(20);
 
     
 }

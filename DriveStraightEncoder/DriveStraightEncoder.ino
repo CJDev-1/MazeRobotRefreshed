@@ -114,12 +114,16 @@ void setup(){
 }
 
 
-const int maxDist = 90;
+const int maxDist = 120, minDist = 120;
 float sensorSensitivity = 0.1;
-int maxCorrection = 5;
 
-int encoderCorrection = 0;
 int sensorCorrection = 0;
+int encoderCorrection = 0;
+
+int majorEncoderCorrection = 20;
+int minorEncoderCorrection = 5;
+int majorSensorCorrection = 20;
+int minorSensorCorrection = 10;
 
 int leftSpeed = 100;
 int rightSpeed = 100;
@@ -143,22 +147,28 @@ void loop(){
           encoderCorrection = (leftDist - rightDist) / 4;
           
           sensorCorrection = (leftRead - rightRead) / 2;
+
+          if(leftRead + rightRead > maxDist || leftRead + rightRead < maxDist - 10){
+            encoderCorrection = clamp(encoderCorrection, majorEncoderCorrection, -majorEncoderCorrection);
+          }
         
-          encoderCorrection = clamp(encoderCorrection, maxCorrection, -maxCorrection);
-          sensorCorrection = clamp(sensorCorrection, 10, -10);
+          encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
+          sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
+          
           
               
           driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
           driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
         
-        
+            
             blue.printVal("Left Distance: ", leftDist);
             blue.printVal("Right Distance: ", rightDist);
             blue.printVal("Left Reading: ", leftRead);
             blue.printVal("Right Reading: ", rightRead);
             blue.printVal("Left Speed: ", leftMotor.getSpeed());
             blue.printVal("Right Speed: ", rightMotor.getSpeed());
-        
+            
+
         Serial.println(leftDist);
         Serial.println(rightDist);
     } else {
