@@ -1,11 +1,14 @@
 
 #include "Bluetooth32.h"
 
-
+BLEServer* Bluetooth::pServer = nullptr;
+BLECharacteristic* Bluetooth::pTxCharacteristic = nullptr;
+BLECharacteristic* Bluetooth::pRxCharacteristic = nullptr;
 
 
 void Bluetooth::blueSetup(){
   BLEDevice::init("UART Service");
+  buttonQueue = xQueueCreate(16, sizeof(ButtonEvent));
 
   // Create the BLE Server
   pServer = BLEDevice::createServer();
@@ -17,12 +20,9 @@ void Bluetooth::blueSetup(){
   // Create a BLE Characteristic
   pTxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_TX, BLECharacteristic::PROPERTY_NOTIFY);
 
-  // Descriptor 2902 is not required when using NimBLE as it is automatically added based on the characteristic properties
-  pTxCharacteristic->addDescriptor(new BLE2902());
+  pRxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_RX, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
 
-  BLECharacteristic *pRxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_RX, BLECharacteristic::PROPERTY_WRITE);
-
-  pRxCharacteristic->setCallbacks(new MyCallbacks());
+  pRxCharacteristic->setCallbacks(new RxCallbacks());
   
   // Start the service
   pService->start();
@@ -34,7 +34,7 @@ void Bluetooth::blueSetup(){
 void Bluetooth::printVal(String msg, float val){
 
       // Set the value of the characteristic
-      pTxCharacteristic->setValue((msg + String(val)).c_str());
+      pTxCharacteristic->setValue((msg + String(val) + String("\n")).c_str());
       
       // Push the data out to the connected client
       pTxCharacteristic->notify(); 
@@ -43,9 +43,16 @@ void Bluetooth::printVal(String msg, float val){
 void Bluetooth::println(String msg){
 
       // Set the value of the characteristic
-      pTxCharacteristic->setValue(msg.c_str());
+      pTxCharacteristic->setValue(msg.c_str() + String("\n"));
       
       // Push the data out to the connected client
       pTxCharacteristic->notify(); 
 }
 
+int Bluetooth::getButtonPressed(){
+    ButtonEvent ev;
+    if (buttonQueue && xQueueReceive(buttonQueue, &ev, 0) == pdTRUE) {
+      if (ev.btn != 0) return ev.btn;
+  }
+  return -1;
+}

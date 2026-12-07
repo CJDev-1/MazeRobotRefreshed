@@ -23,7 +23,6 @@ Motor rightMotor; // 1
 
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
-Bluetooth blue;
 
 
 Sensor leftSensor;
@@ -31,6 +30,8 @@ Sensor rightSensor;
 
 Encoder leftEncoder;
 Encoder rightEncoder;
+Bluetooth blue;
+
 
 
 void leftEncoderTick(){
@@ -123,7 +124,7 @@ int sensorCorrection = 0;
 int leftSpeed = 100;
 int rightSpeed = 100;
 int normDist = 35;
-bool running = true;
+bool running = false;
 bool debugEncoders = false;
 bool rightCorrected = true;
 
@@ -135,7 +136,6 @@ void loop(){
     float leftDist = leftEncoder.getDistance();
     float rightDist = rightEncoder.getDistance();
     
-    blue.printVal("Left distance: ", leftDist);
 
     if (running){
 
@@ -151,19 +151,21 @@ void loop(){
           driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
           driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
         
-        /*
-        blue.printVal("Left Distance: ", leftDist);
-        blue.printVal("Right Distance: ", rightDist);
-        blue.printVal("Left Speed: ", leftMotor.getSpeed());
-        blue.printVal("Right Speed: ", rightMotor.getSpeed());
-        */
+        
+            blue.printVal("Left Distance: ", leftDist);
+            blue.printVal("Right Distance: ", rightDist);
+            blue.printVal("Left Reading: ", leftRead);
+            blue.printVal("Right Reading: ", rightRead);
+            blue.printVal("Left Speed: ", leftMotor.getSpeed());
+            blue.printVal("Right Speed: ", rightMotor.getSpeed());
+        
         Serial.println(leftDist);
         Serial.println(rightDist);
     } else {
         leftMotor.stop();
         rightMotor.stop();
     }
-    /*
+    
 
     int input = blue.getButtonPressed();
 
@@ -183,6 +185,6 @@ void loop(){
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
     }
-    */
+    
 
 }

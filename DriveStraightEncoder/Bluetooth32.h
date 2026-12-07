@@ -10,6 +10,13 @@
 #include <BLE2902.h>
 
 
+static QueueHandle_t buttonQueue;
+
+struct ButtonEvent {
+  uint8_t btn;       // 1-8, or 0 meaning "release whatever was held"
+  bool    pressed;
+};
+
 class MyServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer *pServer) {
     Serial.println("Device connected");
@@ -17,37 +24,47 @@ class MyServerCallbacks : public BLEServerCallbacks {
 
   void onDisconnect(BLEServer *pServer) {
     Serial.println("Device disconnected");
+        ButtonEvent ev = { 0, false };
+    if (buttonQueue) xQueueSend(buttonQueue, &ev, 0);
   }
 };
 
-class MyCallbacks : public BLECharacteristicCallbacks {
-  void onWrite(BLECharacteristic *pCharacteristic) {
-    String rxValue = pCharacteristic->getValue();
+class RxCallbacks : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *pChar) override {
+    auto val = pChar->getValue();
+    const char *data = val.c_str();
+    int len = (int)val.length();
 
-    if (rxValue.length() > 0) {
-      Serial.println("*********");
-      Serial.print("Received Value: ");
-      for (int i = 0; i < rxValue.length(); i++) {
-        Serial.print(rxValue[i]);
-      }
+    // Bluefruit button packet, 5 bytes:  '!' 'B' <'1'-'8'> <'0'|'1'> <checksum>
+    // One write can carry more than one packet.
+    int idx = 0;
+    while (idx + 4 < len) {
+      char start   = data[idx];
+      char type    = data[idx + 1];
+      int  btn     = data[idx + 2] - '0';
+      bool pressed = data[idx + 3] == '1';
+      idx += 5;
 
-      Serial.println();
-      Serial.println("*********");
+      if (start != '!' || type != 'B' || btn < 1 || btn > 8) continue;
+
+      ButtonEvent ev = { (uint8_t)btn, pressed };
+      if (buttonQueue) xQueueSend(buttonQueue, &ev, 0);
     }
   }
 };
 
+
 class Bluetooth{
 
     private:
-        BLEServer *pServer = NULL;
-        BLECharacteristic *pTxCharacteristic;
-        uint8_t txValue = 0;
+        static BLEServer *pServer;
+        static BLECharacteristic *pTxCharacteristic;
+        static BLECharacteristic *pRxCharacteristic;
+        
   
     public:
-        Bluetooth() = default;
-        void blueSetup();
-        void printVal(String msg, float val);
-        void println(String msg);
-
+        static void blueSetup();
+        static void printVal(String msg, float val);
+        static void println(String msg);
+        static int getButtonPressed();
 };
