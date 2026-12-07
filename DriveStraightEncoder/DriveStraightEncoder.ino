@@ -2,31 +2,32 @@
 #include "Motor.h"
 #include "Encoder.h"
 #include "Sensor.h"
-#include "Bluetooth.h"
+//#include "Bluetooth.h"
 
-#define LEFTSHUT 13
-#define RIGHTSHUT 11
+#define LEFTSHUT A2 // A2
+#define RIGHTSHUT A0 // A0
 
-#define leftA 6
-#define rightA 5
-#define leftB 10
-#define rightB 9
+#define leftA 9 // 9
+#define rightA 5 // 5
+#define leftB 10 // 10
+#define rightB 6 // 6
 
 
 // test zone 1
 
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 
-Motor leftMotor; // 1
-Motor rightMotor; // 4
+Motor leftMotor; // 4
+Motor rightMotor; // 1
 
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
+
 Sensor leftSensor;
 Sensor rightSensor;
+
 Encoder leftEncoder;
 Encoder rightEncoder;
-Bluetooth blue;
 
 
 void leftEncoderTick(){
@@ -69,8 +70,7 @@ int clamp(int val, int upper, int lower){
 void setup(){
     Serial.begin(115200);
     Wire.begin();
-    blue.start();
-    blue.startAdv();
+
 
 
     
@@ -78,8 +78,8 @@ void setup(){
         Serial.println("AFMS Failed to boot!");
     }
 
-    leftMotor.begin(AFMS.getMotor(1));
-    rightMotor.begin(AFMS.getMotor(4));
+    leftMotor.begin(AFMS.getMotor(4));
+    rightMotor.begin(AFMS.getMotor(1));
     leftEncoder.begin(leftA, leftB);
     rightEncoder.begin(rightA, rightB, true);
 
@@ -114,12 +114,13 @@ const int maxDist = 90;
 float sensorSensitivity = 0.1;
 int maxCorrection = 5;
 
-int correction = 0;
+int encoderCorrection = 0;
+int sensorCorrection = 0;
 
 int leftSpeed = 100;
 int rightSpeed = 100;
 int normDist = 35;
-bool running = false;
+bool running = true;
 bool debugEncoders = false;
 bool rightCorrected = true;
 
@@ -134,23 +135,31 @@ void loop(){
 
     if (running){
 
-        correction = (leftDist - rightDist) / 4;
 
-        correction = clamp(correction, maxCorrection, -maxCorrection);
-
-            
-        driveLeftForward(leftSpeed);
-        driveRightForward(rightSpeed);
-
+          encoderCorrection = (leftDist - rightDist) / 4;
+          
+          sensorCorrection = (leftRead - rightRead) / 2;
+        
+          encoderCorrection = clamp(encoderCorrection, maxCorrection, -maxCorrection);
+          sensorCorrection = clamp(sensorCorrection, 10, -10);
+          
+              
+          driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
+          driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
+        
+        /*
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
         blue.printVal("Left Speed: ", leftMotor.getSpeed());
         blue.printVal("Right Speed: ", rightMotor.getSpeed());
-        
+        */
+        Serial.println(leftDist);
+        Serial.println(rightDist);
     } else {
         leftMotor.stop();
         rightMotor.stop();
     }
+    /*
 
     int input = blue.getButtonPressed();
 
@@ -170,6 +179,6 @@ void loop(){
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
     }
+    */
 
 }
-
