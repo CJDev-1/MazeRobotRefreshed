@@ -3,6 +3,7 @@
 #include "Encoder.h"
 #include "Sensor.h"
 //#include "Bluetooth.h"
+#include "Bluetooth32.h"
 
 #define LEFTSHUT A2 // A2
 #define RIGHTSHUT A0 // A0
@@ -22,6 +23,8 @@ Motor rightMotor; // 1
 
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
+Bluetooth blue;
+
 
 Sensor leftSensor;
 Sensor rightSensor;
@@ -71,7 +74,7 @@ void setup(){
     Serial.begin(115200);
     Wire.begin();
 
-
+    blue.blueSetup();
 
     
     if(!AFMS.begin()){ // Make sure motor battery is plugged in.
@@ -131,7 +134,8 @@ void loop(){
 
     float leftDist = leftEncoder.getDistance();
     float rightDist = rightEncoder.getDistance();
-        
+    
+    blue.printVal("Left distance: ", leftDist);
 
     if (running){
 
