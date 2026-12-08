@@ -37,3 +37,10 @@ void Encoder::resetDistance(){
     ticks = 0;
     interrupts();
 }
+
+void Encoder::setDistance(double mm)
+{
+    noInterrupts();
+    ticks = mm / (1.0/ TICKSPERMILLIMETER);
+    interrupts();
+}

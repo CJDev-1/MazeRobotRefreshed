@@ -17,5 +17,6 @@ class Encoder{
         void begin(int a, int b, bool reversed=false);
         void tickInterrupt();
         float getDistance();
+        void setDistance();
         void resetDistance();
 };

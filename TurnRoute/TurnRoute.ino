@@ -14,6 +14,7 @@
 #define leftB 10 // 10
 #define rightB 6 // 6
 
+#define TURNRADIUS 56.95
 
 // test zone 1
 
@@ -25,6 +26,7 @@ Motor rightMotor; // 1
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
 Adafruit_VL53L1X sensorPart3 = Adafruit_VL53L1X(FRONTSHUT);
+
 
 
 Sensor leftSensor;
@@ -70,30 +72,42 @@ void driveRightBackward(int speed){
 
 void turnLeft(int speed){
 
+    double initalLeftDist = leftEncoder.getDistance();
+    double initalRightDist = rightEncoder.getDistance();
+
+    leftEncoder.resetDistance();
+    rightEncoder.resetDistance();
+
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
     
-    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < 56.95 * 2.0){
+    while(abs(leftEncoder.getDistance()) + rightEncoder.getDistance() < TURNRADIUS * 2.0){
         leftMotor.move();
         rightMotor.move();
     }
 
-    leftEncoder.resetDistance();
-    rightEncoder.resetDistance();
+    leftEncoder.setDistance(initalLeftDist);
+    rightEncoder.setDistance(initalRightDist);
 }
 
 void turnRight(int speed){
 
+    double initalLeftDist = leftEncoder.getDistance();
+    double initalRightDist = rightEncoder.getDistance();
+
+    leftEncoder.resetDistance();
+    rightEncoder.resetDistance();
+
     leftMotor.setSpeed(speed);
     rightMotor.setSpeed(-speed);
     
-    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < 56.95 * 2.0){
+    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < TURNRADIUS * 2.0){
         leftMotor.move();
         rightMotor.move();
     }
 
-    leftEncoder.resetDistance();
-    rightEncoder.resetDistance();
+    leftEncoder.setDistance(initalLeftDist);
+    rightEncoder.setDistance(initalRightDist);
 }
 
 
@@ -193,7 +207,7 @@ void loop(){
 
     if (running){
 
-        if (frontRead < 60){
+        if (frontRead < 60 && (leftRead > 200 || rightRead > 200)){
             turnRight(50);
         }
 
@@ -206,8 +220,8 @@ void loop(){
           }
         
           encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
-
           if(leftRead > 160 || rightRead > 160){
+
             sensorCorrection = 0;
           } else{
             sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
@@ -216,14 +230,15 @@ void loop(){
               
           driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
           driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
-        
+        /*
             blue.printVal("Left Distance: ", leftDist);
             blue.printVal("Right Distance: ", rightDist);
             blue.printVal("Left Reading: ", leftRead);
             blue.printVal("Right Reading: ", rightRead);
+            blue.printVal("Front Reading: ", frontRead);
             blue.printVal("Left Speed: ", leftMotor.getSpeed());
             blue.printVal("Right Speed: ", rightMotor.getSpeed());
-            
+        */  
 
         Serial.println(leftDist);
         Serial.println(rightDist);

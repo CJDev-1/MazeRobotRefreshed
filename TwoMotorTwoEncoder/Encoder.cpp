@@ -1,4 +1,5 @@
 #include "Encoder.h"
+#include "Encoder.h"
 
 void Encoder::begin(int a, int b){
     pinA = a;
