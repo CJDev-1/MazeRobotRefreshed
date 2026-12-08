@@ -7,7 +7,7 @@ void Motor::begin(Adafruit_DCMotor* motorp){
 
 void Motor::setSpeed(int ex_speed){
     speed = ex_speed;
-    motor->setSpeed(speed);
+    motor->setSpeed(abs(speed));
 }
 
 int Motor::getSpeed(){

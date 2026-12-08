@@ -1,1 +1,1 @@
-arduino-cli compile --fqbn adafruit:nrf52:feather52840 . && arduino-cli upload -p /dev/ttyACM0 --fqbn adafruit:nrf52:feather52840  . && arduino-cli monitor -p /dev/ttyACM0 -c 115200
+arduino-cli compile --fqbn esp32:esp32:adafruit_feather_esp32s3_nopsram . && arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:adafruit_feather_esp32s3_nopsram  . && arduino-cli monitor -p /dev/ttyACM0 -c 115200

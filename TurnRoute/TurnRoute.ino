@@ -6,6 +6,7 @@
 #include "Bluetooth32.h"
 
 #define LEFTSHUT A2 // A2
+#define FRONTSHUT A1
 #define RIGHTSHUT A0 // A0
 
 #define leftA 9 // 9
@@ -23,10 +24,12 @@ Motor rightMotor; // 1
 
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
+Adafruit_VL53L1X sensorPart3 = Adafruit_VL53L1X(FRONTSHUT);
 
 
 Sensor leftSensor;
 Sensor rightSensor;
+Sensor frontSensor;
 
 Encoder leftEncoder;
 Encoder rightEncoder;
@@ -50,6 +53,77 @@ void driveLeftForward(int speed){
 void driveRightForward(int speed){
     rightMotor.setSpeed(speed);
     rightMotor.move();
+}
+
+void driveLeftBackward(int speed){
+    leftMotor.setSpeed(-speed);
+    leftMotor.move();
+}
+
+void driveRightBackward(int speed){
+    rightMotor.setSpeed(-speed);
+    rightMotor.move();
+}
+
+
+void correctAlignment(){
+    blue.println("Correcting Alignment!!!"); // doesn't work...
+    int encoderError = leftEncoder.getDistance() - rightEncoder.getDistance();
+    int encoderCorrection = clamp(encoderError, 10, -10);
+    
+    while(abs(encoderError) > 10){
+        blue.printVal("Encoder error: ", encoderError);
+        if(encoderError > 0){
+            driveLeftBackward(50 - encoderCorrection / 2);
+            driveRightForward(50 + encoderCorrection / 2);
+        }
+        else{
+            driveLeftForward(50 - encoderCorrection / 2);
+            driveRightBackward(50 + encoderCorrection / 2);
+        }
+        encoderError = leftEncoder.getDistance() - rightEncoder.getDistance();
+    }
+
+    leftEncoder.resetDistance();
+    rightEncoder.resetDistance();
+}
+
+void turnLeft(int speed){
+    correctAlignment();
+
+    leftMotor.setSpeed(-speed);
+    rightMotor.setSpeed(speed);
+    
+    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < 56.95){
+        leftMotor.move();
+        rightMotor.move();
+    }
+
+    leftEncoder.resetDistance();
+    rightEncoder.resetDistance();
+}
+
+void turnRight(int speed){
+    correctAlignment();
+
+    leftMotor.setSpeed(speed);
+    rightMotor.setSpeed(-speed);
+    while(1){
+        if(leftEncoder.getDistance() - 56.95 > 5){
+            leftMotor.move();
+
+        }
+        else(leftMotor.stop());
+        if(abs(rightEncoder.getDistance()) - 56.95 > 5){
+        rightMotor.move();
+        } else {
+            rightMotor.stop();
+        }
+
+        if(leftEncoder.getDistance() - 56.95 < 5 && abs(rightEncoder.getDistance()) - 56.95 > 5)
+    }
+    leftEncoder.resetDistance();
+    rightEncoder.resetDistance();
 }
 
 
@@ -91,15 +165,17 @@ void setup(){
     attachInterrupt(rightA, rightEncoderTick, RISING);
     
     pinMode(LEFTSHUT, OUTPUT);
+    pinMode(FRONTSHUT, OUTPUT);
     pinMode(RIGHTSHUT, OUTPUT);
     
     
     leftSensor.setShutdown(LEFTSHUT);
     rightSensor.setShutdown(RIGHTSHUT);
-    
+    frontSensor.setShutdown(FRONTSHUT);
 
     leftSensor.turnOff();
     rightSensor.turnOff();
+    frontSensor.turnOff();
     delay(1000);
 
     leftSensor.turnOn();
@@ -110,7 +186,11 @@ void setup(){
     rightSensor.turnOn();
     delay(100);
     rightSensor.begin(&sensorPart2, 0x31);
-    
+    delay(100);
+
+    frontSensor.turnOn();
+    delay(100);
+    frontSensor.begin(&sensorPart3, 0x32);
 }
 
 
@@ -124,17 +204,19 @@ int minorEncoderCorrection = 5;
 int majorSensorCorrection = 20;
 int minorSensorCorrection = 10;
 
-int leftSpeed = 100;
-int rightSpeed = 100;
+int leftSpeed = 75;
+int rightSpeed = 75;
 int normDist = 35;
 bool running = false;
 bool debugEncoders = false;
-bool rightCorrected = true;
+bool debugSensors = false;
+bool testAlignment = false;
 
 void loop(){
 
     int leftRead = leftSensor.read();
     int rightRead = rightSensor.read();
+    int frontRead = frontSensor.read();
 
     float leftDist = leftEncoder.getDistance();
     float rightDist = rightEncoder.getDistance();
@@ -142,6 +224,9 @@ void loop(){
 
     if (running){
 
+        if (frontRead < 60){
+            turnRight(50);
+        }
 
           encoderCorrection = (leftDist - rightDist) / 4;
           
@@ -152,14 +237,17 @@ void loop(){
           }
         
           encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
-          sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
-          
+
+          if(leftRead > 160 || rightRead > 160){
+            sensorCorrection = 0;
+          } else{
+            sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
+          }
           
               
           driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
           driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
         
-            
             blue.printVal("Left Distance: ", leftDist);
             blue.printVal("Right Distance: ", rightDist);
             blue.printVal("Left Reading: ", leftRead);
@@ -189,10 +277,29 @@ void loop(){
 
     }
 
+    if(input == 2){
+        testAlignment = !testAlignment;
+    }
+
+    if (input == 3){
+        debugSensors = !debugSensors;
+    }
+
+    if (testAlignment){
+        correctAlignment();
+    }
+
 
     if (debugEncoders){
+        leftEncoder.resetDistance();
+        rightEncoder.resetDistance();
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
+    }
+
+    if (debugSensors){
+        blue.printVal("Left Reading: ", leftRead);
+        blue.printVal("Right Reading: ", rightRead);
     }
     
 
