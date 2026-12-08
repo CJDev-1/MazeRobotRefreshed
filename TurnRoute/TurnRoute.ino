@@ -66,35 +66,14 @@ void driveRightBackward(int speed){
 }
 
 
-void correctAlignment(){
-    blue.println("Correcting Alignment!!!"); // doesn't work...
-    int encoderError = leftEncoder.getDistance() - rightEncoder.getDistance();
-    int encoderCorrection = clamp(encoderError, 10, -10);
-    
-    while(abs(encoderError) > 10){
-        blue.printVal("Encoder error: ", encoderError);
-        if(encoderError > 0){
-            driveLeftBackward(50 - encoderCorrection / 2);
-            driveRightForward(50 + encoderCorrection / 2);
-        }
-        else{
-            driveLeftForward(50 - encoderCorrection / 2);
-            driveRightBackward(50 + encoderCorrection / 2);
-        }
-        encoderError = leftEncoder.getDistance() - rightEncoder.getDistance();
-    }
 
-    leftEncoder.resetDistance();
-    rightEncoder.resetDistance();
-}
 
 void turnLeft(int speed){
-    correctAlignment();
 
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
     
-    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < 56.95){
+    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < 56.95 * 2.0){
         leftMotor.move();
         rightMotor.move();
     }
@@ -104,24 +83,15 @@ void turnLeft(int speed){
 }
 
 void turnRight(int speed){
-    correctAlignment();
 
     leftMotor.setSpeed(speed);
     rightMotor.setSpeed(-speed);
-    while(1){
-        if(leftEncoder.getDistance() - 56.95 > 5){
-            leftMotor.move();
-
-        }
-        else(leftMotor.stop());
-        if(abs(rightEncoder.getDistance()) - 56.95 > 5){
+    
+    while(leftEncoder.getDistance() + abs(rightEncoder.getDistance()) < 56.95 * 2.0){
+        leftMotor.move();
         rightMotor.move();
-        } else {
-            rightMotor.stop();
-        }
-
-        if(leftEncoder.getDistance() - 56.95 < 5 && abs(rightEncoder.getDistance()) - 56.95 > 5)
     }
+
     leftEncoder.resetDistance();
     rightEncoder.resetDistance();
 }
@@ -210,7 +180,6 @@ int normDist = 35;
 bool running = false;
 bool debugEncoders = false;
 bool debugSensors = false;
-bool testAlignment = false;
 
 void loop(){
 
@@ -277,17 +246,11 @@ void loop(){
 
     }
 
-    if(input == 2){
-        testAlignment = !testAlignment;
-    }
-
+ 
     if (input == 3){
         debugSensors = !debugSensors;
     }
 
-    if (testAlignment){
-        correctAlignment();
-    }
 
 
     if (debugEncoders){
