@@ -115,7 +115,6 @@ void setup(){
 
 
 const int maxDist = 120, minDist = 120;
-float sensorSensitivity = 0.1;
 
 int sensorCorrection = 0;
 int encoderCorrection = 0;
