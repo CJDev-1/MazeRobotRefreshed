@@ -15,6 +15,7 @@
 #define rightB 6 // 6
 
 #define TURNRADIUS 56.95
+#define DISTPERDEG 90.0 / 56.95
 
 // test zone 1
 
@@ -67,13 +68,21 @@ void driveRightBackward(int speed){
     rightMotor.move();
 }
 
+double encoderToDegree(double leftDist, double rightDist){
 
+    double degree = (leftDist - rightDist) * DISTPERDEG;
+
+    if(leftDist < rightDist){
+        degree *= -1;
+    }
+
+    return degree;
+}
 
 
 void turnLeft(int speed){
-
-    double initalLeftDist = leftEncoder.getDistance();
-    double initalRightDist = rightEncoder.getDistance();
+    double initialLeftDist = leftEncoder.getDistance();
+    double initialRightDist = rightEncoder.getDistance();
 
     leftEncoder.resetDistance();
     rightEncoder.resetDistance();
@@ -81,19 +90,25 @@ void turnLeft(int speed){
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
     
-    while(abs(leftEncoder.getDistance()) + rightEncoder.getDistance() < TURNRADIUS * 2.0){
+    while(abs(leftEncoder.getDistance()) + abs(rightEncoder.getDistance()) < TURNRADIUS * 2.0){
         leftMotor.move();
         rightMotor.move();
     }
 
-    leftEncoder.setDistance(initalLeftDist);
-    rightEncoder.setDistance(initalRightDist);
+    double leftOffset = TURNRADIUS - abs(leftEncoder.getDistance());
+    double rightOffset = TURNRADIUS - rightEncoder.getDistance();
+
+    leftEncoder.setDistance(initialLeftDist - leftOffset);
+    rightEncoder.setDistance(initialRightDist - rightOffset);
 }
 
 void turnRight(int speed){
 
-    double initalLeftDist = leftEncoder.getDistance();
-    double initalRightDist = rightEncoder.getDistance();
+    double initialLeftDist = leftEncoder.getDistance();
+    double initialRightDist = rightEncoder.getDistance();
+
+    blue.printVal("Initial Left: ", initialLeftDist);
+    blue.printVal("Initial Right: ", initialRightDist);
 
     leftEncoder.resetDistance();
     rightEncoder.resetDistance();
@@ -106,8 +121,15 @@ void turnRight(int speed){
         rightMotor.move();
     }
 
-    leftEncoder.setDistance(initalLeftDist);
-    rightEncoder.setDistance(initalRightDist);
+    double leftOffset = TURNRADIUS - leftEncoder.getDistance();
+    double rightOffset = TURNRADIUS - abs(rightEncoder.getDistance());
+
+    leftEncoder.setDistance(initialLeftDist - leftOffset);
+    rightEncoder.setDistance(initialRightDist - rightOffset);
+
+    blue.printVal("After turn Left: ", leftEncoder.getDistance());
+    blue.printVal("After turn Right: ", rightEncoder.getDistance());
+
 }
 
 
@@ -190,7 +212,6 @@ int minorSensorCorrection = 10;
 
 int leftSpeed = 75;
 int rightSpeed = 75;
-int normDist = 35;
 bool running = false;
 bool debugEncoders = false;
 bool debugSensors = false;
@@ -217,9 +238,11 @@ void loop(){
 
           if(leftRead + rightRead > maxDist || leftRead + rightRead < maxDist - 10){
             encoderCorrection = clamp(encoderCorrection, majorEncoderCorrection, -majorEncoderCorrection);
+          } else{
+            encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
           }
         
-          encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
+          
           if(leftRead > 160 || rightRead > 160){
 
             sensorCorrection = 0;
@@ -227,21 +250,21 @@ void loop(){
             sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
           }
           
+          blue.printVal("Degrees: ", encoderToDegree(leftDist, rightDist));
               
           driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
           driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
         /*
             blue.printVal("Left Distance: ", leftDist);
             blue.printVal("Right Distance: ", rightDist);
-            blue.printVal("Left Reading: ", leftRead);
-            blue.printVal("Right Reading: ", rightRead);
-            blue.printVal("Front Reading: ", frontRead);
+
+            
             blue.printVal("Left Speed: ", leftMotor.getSpeed());
             blue.printVal("Right Speed: ", rightMotor.getSpeed());
         */  
+            blue.printVal("Left Reading: ", leftDist);
+            blue.printVal("Right Reading: ", rightDist);
 
-        Serial.println(leftDist);
-        Serial.println(rightDist);
     } else {
         leftMotor.stop();
         rightMotor.stop();

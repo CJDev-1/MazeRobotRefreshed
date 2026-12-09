@@ -124,8 +124,8 @@ int minorEncoderCorrection = 5;
 int majorSensorCorrection = 20;
 int minorSensorCorrection = 10;
 
-int leftSpeed = 100;
-int rightSpeed = 100;
+int leftSpeed = 75;
+int rightSpeed = 75;
 int normDist = 35;
 bool running = false;
 bool debugEncoders = false;
