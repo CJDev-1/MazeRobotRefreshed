@@ -14,8 +14,10 @@
 #define leftB 10 // 10
 #define rightB 6 // 6
 
-#define TURNRADIUS 56.95 // 55.5 is actual dist
-#define MMPERDEG 90.0 / 56.95
+
+constexpr double WHEELTRACK = 72.5;
+constexpr double TURNRADIUS = (PI * WHEELTRACK) / 4.0;
+
 
 // test zone 1
 
@@ -68,63 +70,90 @@ void driveRightBackward(int speed){
     rightMotor.move();
 }
 
+
+
 double encoderToDegree(double leftDist, double rightDist){
 
-    double newLeftDist = std::fmod(leftDist, TURNRADIUS);
-    double newRightDist = std::fmod(rightDist, TURNRADIUS);
+    double newLeftDist = std::fmod(leftDist, WHEELTRACK * PI);
+    double newRightDist = std::fmod(rightDist, WHEELTRACK * PI);
 
-    double magnitude = sqrt((newLeftDist*newLeftDist) + (newRightDist*newRightDist));
-    magnitude *= PI;
+    blue.printVal("Left Dist: ", newLeftDist);
+    blue.printVal("Right Dist: ", newRightDist);
+
+    double degrees = (newLeftDist / TURNRADIUS) * 90.0;
+    double degreeDifference = ((abs(newLeftDist) - abs(newRightDist)) / TURNRADIUS) * 90.0;
+
+    Serial.print("Degrees pre-adjustment: ")
+    Serial.println(degrees);
+
+    Serial.print("Degree Difference: ")
+    Serial.println(degreeDifference);
     
-    blue.printVal("Magnitude: ", magnitude);
-    double degree = magnitude * MMPERDEG;
+    degrees += degreeDifference;
 
-    if(leftDist < rightDist){
-        degree *= -1;
+    if(degrees < 0){
+        return 360 + degrees;
     }
 
-    return degree;
+    return std::fmod(degrees, 360.0);
 }
 
+double nextLeftTurn(double degrees){
+    
+    for(int i = 1; i < 5; i++){
+        if(degrees >= (i-1) * 90 && degrees < i * 90){
+            return (i-1) * 90;
+        }
+    }
+
+   
+}
+
+
+
+double nextRightTurn(double degrees){
+    
+    for(int i = 1; i < 5; i++){
+        if(degrees > (i-1) * 90 && degrees <= i * 90){
+            return (i * 90);
+        }
+    }
+
+   
+}
 
 void turnLeft(int speed){
-    double initialLeftDist = leftEncoder.getDistance();
-    double initialRightDist = rightEncoder.getDistance();
-
-    leftEncoder.resetDistance();
-    rightEncoder.resetDistance();
-
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
+
+    double current_degrees = encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance());
     
-    while(abs(leftEncoder.getDistance()) + abs(rightEncoder.getDistance()) < TURNRADIUS * 2.0){
+    double initial_degrees = current_degrees;
+
+    Serial.println(nextLeftTurn(initial_degrees));
+
+    while(abs(current_degrees - initial_degrees) < abs(nextLeftTurn(initial_degrees) - initial_degrees)){
+        blue.printVal("Degrees: ", encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance()));
         leftMotor.move();
         rightMotor.move();
+        current_degrees = encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance());
     }
-
-    double leftOffset = TURNRADIUS - abs(leftEncoder.getDistance());
-    double rightOffset = TURNRADIUS - rightEncoder.getDistance();
-
-    leftEncoder.setDistance(initialLeftDist - leftOffset);
-    rightEncoder.setDistance(initialRightDist - rightOffset);
+    
+    stopMotors();
 }
 
-void turnRight(int speed, double targetDistance){
-
-    double initialLeftDist = leftEncoder.getDistance();
-    double initialRightDist = rightEncoder.getDistance();
-
-    blue.printVal("Initial Left: ", initialLeftDist);
-    blue.printVal("Initial Right: ", initialRightDist);
 
 
+void turnRight(int speed){
 
     leftMotor.setSpeed(speed);
     rightMotor.setSpeed(-speed);
 
     double current_degrees = encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance());
     
-    while(current_degrees <= 90){
+    double initial_degrees = current_degrees;
+
+    while(abs(current_degrees - initial_degrees) < abs(nextRightTurn(initial_degrees) - initial_degrees)){
         blue.printVal("Degrees: ", encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance()));
         leftMotor.move();
         rightMotor.move();
@@ -132,11 +161,6 @@ void turnRight(int speed, double targetDistance){
     }
 
     stopMotors();
-
-
-    blue.printVal("After turn Left: ", leftEncoder.getDistance());
-    blue.printVal("After turn Right: ", rightEncoder.getDistance());
-
 }
 
 
@@ -227,6 +251,7 @@ bool debugSensors = false;
 bool adjustUp = false;
 bool adjustDown = false;
 bool turn = false;
+bool leftTurn = false;
 
 void loop(){
 
@@ -247,6 +272,9 @@ void loop(){
     if(input == 8){
         turn = true;
     }
+    if(input == 7){
+        leftTurn = true;
+    }
 
     if(adjustUp){
         turnDist += 1;
@@ -261,12 +289,23 @@ void loop(){
     }
 
     if(turn){
-        turnRight(50, turnDist);
+        turnRight(50);
         blue.printVal("Turn Dist: ", turnDist);
+   
         turn = false;
     }
 
-    Serial.println(encoderToDegree(-56.95, 56.95));
-    
+    if(leftTurn){
+        turnLeft(50);
+        blue.printVal("Turn Dist: ", turnDist);
+   
+        leftTurn = false;
+    }
 
+    Serial.print("Degree: ");
+    Serial.println(encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance()));
+    Serial.print("LeftEncoder: ");
+    Serial.println(leftEncoder.getDistance());
+    Serial.print("rightEncoder: ");
+    Serial.println(rightEncoder.getDistance());
 }
