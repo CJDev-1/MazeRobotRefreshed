@@ -15,8 +15,8 @@
 #define rightB 6 // 6
 
 
-constexpr double WHEELTRACK = 72.5;
-constexpr double TURNRADIUS = (PI * WHEELTRACK) / 4.0;
+constexpr double WHEELTRACK = 78.8;
+constexpr double TURNRADIUS = WHEELTRACK / 2.0;
 
 
 // test zone 1
@@ -77,25 +77,36 @@ double encoderToDegree(double leftDist, double rightDist){
     double newLeftDist = std::fmod(leftDist, WHEELTRACK * PI);
     double newRightDist = std::fmod(rightDist, WHEELTRACK * PI);
 
-    blue.printVal("Left Dist: ", newLeftDist);
-    blue.printVal("Right Dist: ", newRightDist);
+    double leftRadiusRatio = newLeftDist / TURNRADIUS;
+    double rightRadiusRatio = newRightDist / TURNRADIUS;
 
-    double degrees = (newLeftDist / TURNRADIUS) * 90.0;
-    double degreeDifference = ((abs(newLeftDist) - abs(newRightDist)) / TURNRADIUS) * 90.0;
+    double coord_x;
+    double coord_y;
 
-    Serial.print("Degrees pre-adjustment: ")
-    Serial.println(degrees);
-
-    Serial.print("Degree Difference: ")
-    Serial.println(degreeDifference);
-    
-    degrees += degreeDifference;
-
-    if(degrees < 0){
-        return 360 + degrees;
+    if(abs(leftRadiusRatio) > 1 && abs(rightRadiusRatio) > 1){
+        coord_x = (1/leftRadiusRatio * newLeftDist);
+        coord_y = (1/rightRadiusRatio * newRightDist);
+    } else{
+        coord_x = newLeftDist;
+        coord_y = newRightDist;
     }
 
-    return std::fmod(degrees, 360.0);
+    double chordLength = std::hypot(coord_x, coord_y);
+    
+    Serial.print("Mod left Dist: ");
+    Serial.println(newLeftDist);
+    Serial.print("Mod right Dist: ");
+    Serial.println(newRightDist);
+    Serial.print("chord length : ");
+    Serial.println(chordLength);
+    Serial.print("ratio between chord and track: ");
+    Serial.println(chordLength/WHEELTRACK);
+    
+    double radians = 2 * std::asin(chordLength/WHEELTRACK);
+
+
+    
+    return radians * RAD_TO_DEG;
 }
 
 double nextLeftTurn(double degrees){
@@ -104,9 +115,7 @@ double nextLeftTurn(double degrees){
         if(degrees >= (i-1) * 90 && degrees < i * 90){
             return (i-1) * 90;
         }
-    }
-
-   
+    }  
 }
 
 
@@ -118,8 +127,6 @@ double nextRightTurn(double degrees){
             return (i * 90);
         }
     }
-
-   
 }
 
 void turnLeft(int speed){
@@ -154,6 +161,7 @@ void turnRight(int speed){
     double initial_degrees = current_degrees;
 
     while(abs(current_degrees - initial_degrees) < abs(nextRightTurn(initial_degrees) - initial_degrees)){
+        Serial.println(abs(nextRightTurn(initial_degrees) - initial_degrees));
         blue.printVal("Degrees: ", encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance()));
         leftMotor.move();
         rightMotor.move();
@@ -302,10 +310,7 @@ void loop(){
         leftTurn = false;
     }
 
-    Serial.print("Degree: ");
-    Serial.println(encoderToDegree(leftEncoder.getDistance(), rightEncoder.getDistance()));
-    Serial.print("LeftEncoder: ");
-    Serial.println(leftEncoder.getDistance());
-    Serial.print("rightEncoder: ");
-    Serial.println(rightEncoder.getDistance());
+
+    Serial.println(encoderToDegree(TURNRADIUS / 2.0, -TURNRADIUS / 2.0));
+
 }
