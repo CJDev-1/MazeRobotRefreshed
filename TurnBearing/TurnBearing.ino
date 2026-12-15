@@ -42,7 +42,16 @@ Bluetooth blue;
 struct Bearing{
     double left;
     double right;
+
+    Bearing operator-(const Bearing &other) const {
+        return {left - other.left, right - other.right};
+    }
+    
+    Bearing operator+(const Bearing &other) const {
+        return {left + other.left, right + other.right};
+    } 
 };
+
 
 constexpr Bearing RIGHT90 = {TURNRADIUS, -TURNRADIUS};
 constexpr Bearing LEFT90 = {-TURNRADIUS, TURNRADIUS};
@@ -119,18 +128,14 @@ void turnLeft(int speed){
 
 void turnRight(int speed){
 
-    double initialLeftDist = leftEncoder.getDistance();
-    double initialRightDist = rightEncoder.getDistance();
-
-    blue.printVal("Initial Left: ", initialLeftDist);
-    blue.printVal("Initial Right: ", initialRightDist);
+    Bearing initialBearing = getCurrentBearing();
 
     leftMotor.setSpeed(speed);
     rightMotor.setSpeed(-speed);
     
     while(1){
         Bearing currentBearing = getCurrentBearing();
-
+        
         if(abs(currentBearing.left - initialLeftDist) < RIGHT90.left){
             leftMotor.move();
         } else {
@@ -145,15 +150,6 @@ void turnRight(int speed){
         
         if(abs(currentBearing.left - initialLeftDist) >= RIGHT90.left && abs(currentBearing.right - initialRightDist) >= RIGHT90.right)
     }
-
-    double leftOffset = TURNRADIUS - leftEncoder.getDistance();
-    double rightOffset = TURNRADIUS - abs(rightEncoder.getDistance());
-
-    leftEncoder.setDistance(initialLeftDist - leftOffset);
-    rightEncoder.setDistance(initialRightDist - rightOffset);
-
-    blue.printVal("After turn Left: ", leftEncoder.getDistance());
-    blue.printVal("After turn Right: ", rightEncoder.getDistance());
 
 }
 
