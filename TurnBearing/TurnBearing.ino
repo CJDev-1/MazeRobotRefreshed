@@ -130,8 +130,41 @@ void turnRight(int speed){
 
     Bearing initialBearing = getCurrentBearing();
 
+
+
     leftMotor.setSpeed(speed);
     rightMotor.setSpeed(-speed);
+
+
+    double dist = initialBearing.left - initialBearing.right;
+    Bearing directionBearing;
+    Bearing turnBearing = RIGHT90 - currentBearing;
+
+    directionBearing.left = dist;
+    directionBearing.right = -dist;
+    
+    if(turnBearing.left >= 0){
+        // turn left wheel to to turn right
+        leftMotor.setSpeed(speed);
+    } else {
+        // turn left wheel to the left, so that we're aligned to the right at the end.
+        leftMotor.setSpeed(-speed);
+    }
+
+    if(turnBearing.right <= 0){
+        rightMotor.setSpeed(-speed);
+        
+        } else {
+        rightMotor.setSpeed(speed);
+        }
+
+
+
+    while(1){
+
+
+    }
+    
     
     while(1){
         Bearing currentBearing = getCurrentBearing();
