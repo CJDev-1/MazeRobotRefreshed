@@ -49,7 +49,7 @@ struct Bearing{
     
     Bearing operator+(const Bearing &other) const {
         return {left + other.left, right + other.right};
-    } 
+    }
 };
 
 
@@ -130,18 +130,18 @@ void turnRight(int speed){
 
     Bearing initialBearing = getCurrentBearing();
 
+    blue.printVal("Initial Left: ", initialBearing.left);
+    blue.printVal("Initial Right: ", initialBearing.right);
 
+    Bearing directionBearing = {std::fmod(initialBearing.left, TURNRADIUS), std::fmod(initialBearing.right, TURNRADIUS)};
 
-    leftMotor.setSpeed(speed);
-    rightMotor.setSpeed(-speed);
+    blue.printVal("Direction Left: ", directionBearing.left);
+    blue.printVal("Direction Right: ", directionBearing.right);
 
+    Bearing turnBearing = RIGHT90 - directionBearing;
 
-    double dist = initialBearing.left - initialBearing.right;
-    Bearing directionBearing;
-    Bearing turnBearing = RIGHT90 - currentBearing;
-
-    directionBearing.left = dist;
-    directionBearing.right = -dist;
+    blue.printVal("Left Turn Dist: ", turnBearing.left);
+    blue.printVal("Right Turn Dist: ", turnBearing.right);
     
     if(turnBearing.left >= 0){
         // turn left wheel to to turn right
@@ -154,51 +154,37 @@ void turnRight(int speed){
     if(turnBearing.right <= 0){
         rightMotor.setSpeed(-speed);
         
-        } else {
+    } else {
         rightMotor.setSpeed(speed);
-        }
+    }
 
     while(1){
         Bearing currentBearing = getCurrentBearing();
         
-        if(abs(currentBearing.left - initialLeftDist) < abs(turnBearing.left)){
+        if(abs(currentBearing.left - initialBearing.left) < abs(turnBearing.left)){
             leftMotor.move();
         } else {
             leftMotor.stop();
         }
 
-        if(abs(currentBearing.right - initialRightDist) < abs(turnBearing.right)){
+        if(abs(currentBearing.right - initialBearing.right) < abs(turnBearing.right)){
             rightMotor.move();
         } else {
             rightMotor.stop();
         }
         
-        if(abs(currentBearing.left - initialLeftDist) >= turnBearing.left && abs(currentBearing.right - initialRightDist) >= turnBearing.right){
-            break;
-        }
-    }
-    
-    
-    while(1){
-        Bearing currentBearing = getCurrentBearing();
-        
-        if(abs(currentBearing.left - initialLeftDist) < RIGHT90.left){
-            leftMotor.move();
-        } else {
-            leftMotor.stop();
-        }
-
-        if(abs(currentBearing.right - initialRightDist) < RIGHT90.right){
-            rightMotor.move();
-        } else {
-            rightMotor.stop();
-        }
-        
-        if(abs(currentBearing.left - initialLeftDist) >= RIGHT90.left && abs(currentBearing.right - initialRightDist) >= RIGHT90.right){
+        if(abs(currentBearing.left - initialBearing.left) >= turnBearing.left && abs(currentBearing.right - initialBearing.right) >= turnBearing.right){
             break;
         }
     }
 
+    Bearing newBearing = getCurrentBearing() - turnBearing;
+
+    leftEncoder.setDistance(newBearing.left);
+    rightEncoder.setDistance(newBearing.right);
+
+    blue.printVal("End Left: ", newBearing.left);
+    blue.printVal("End Right: ", newBearing.right);
 }
 
 
@@ -306,7 +292,6 @@ void loop(){
         debugTurn = false;
     }
 
-    blue.println("message");
  
     if (input == 3){
         debugSensors = !debugSensors;

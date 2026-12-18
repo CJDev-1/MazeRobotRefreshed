@@ -32,10 +32,9 @@ void turnRight(Bearing bearing){
 
     // Make current bearing be difference between left and right, greater encoder is positive, lesser encoder one is negative
 
-    double dist = bearing.left - bearing.right;
     Bearing currentBearing;
-    currentBearing.left = dist;
-    currentBearing.right = dist;
+    currentBearing.left = std::fmod(bearing.left, TURNRADIUS); 
+    currentBearing.right = bearing.left % TURNRADIUS;
 
     Bearing turnBearing = RIGHT90 - currentBearing;
 
