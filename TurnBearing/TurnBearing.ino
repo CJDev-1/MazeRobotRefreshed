@@ -158,11 +158,24 @@ void turnRight(int speed){
         rightMotor.setSpeed(speed);
         }
 
-
-
     while(1){
+        Bearing currentBearing = getCurrentBearing();
+        
+        if(abs(currentBearing.left - initialLeftDist) < abs(turnBearing.left)){
+            leftMotor.move();
+        } else {
+            leftMotor.stop();
+        }
 
-
+        if(abs(currentBearing.right - initialRightDist) < abs(turnBearing.right)){
+            rightMotor.move();
+        } else {
+            rightMotor.stop();
+        }
+        
+        if(abs(currentBearing.left - initialLeftDist) >= turnBearing.left && abs(currentBearing.right - initialRightDist) >= turnBearing.right){
+            break;
+        }
     }
     
     
@@ -181,7 +194,9 @@ void turnRight(int speed){
             rightMotor.stop();
         }
         
-        if(abs(currentBearing.left - initialLeftDist) >= RIGHT90.left && abs(currentBearing.right - initialRightDist) >= RIGHT90.right)
+        if(abs(currentBearing.left - initialLeftDist) >= RIGHT90.left && abs(currentBearing.right - initialRightDist) >= RIGHT90.right){
+            break;
+        }
     }
 
 }
