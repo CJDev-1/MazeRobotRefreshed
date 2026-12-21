@@ -164,7 +164,7 @@ void setup(){
 
     leftMotor.begin(AFMS.getMotor(4));
     rightMotor.begin(AFMS.getMotor(1));
-    leftEncoder.begin(leftA, leftB);
+    leftEncoder.begin(leftA, leftB, true);
     rightEncoder.begin(rightA, rightB, true);
 
     attachInterrupt(leftA, leftEncoderTick, RISING);
@@ -244,7 +244,6 @@ void loop(){
         
           
           if(leftRead > 160 || rightRead > 160){
-
             sensorCorrection = 0;
           } else{
             sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
