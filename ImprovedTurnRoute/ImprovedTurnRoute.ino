@@ -19,11 +19,6 @@ constexpr double TURNRADIUS = (WHEELTRACK * PI) / 4.0;
 
 // test zone 1
 
-
-
-
-
-
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 
 Motor leftMotor; // 4
@@ -155,6 +150,9 @@ void turnLeft(int speed){
     turnStraight(speed);
 
     Bearing initialBearing = getCurrentBearing();
+    
+    blue.printVal("Left Pre-Turn: ", initialBearing.left);
+    blue.printVal("Right Pre-turn: ", initialBearing.right);
 
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
@@ -165,6 +163,7 @@ void turnLeft(int speed){
         
         if(abs(currentBearing.left - initialBearing.left) < abs(LEFT90.left)){
             leftMotor.move();
+            blue.printVal("Left During Turn: ", currentBearing.left);
         } else {
             leftMotor.stop();
         }
@@ -184,6 +183,9 @@ void turnLeft(int speed){
 
     leftEncoder.setDistance(newBearing.left);
     rightEncoder.setDistance(newBearing.right);
+
+    blue.printVal("Left Post-Turn: ", newBearing.left);
+    blue.printVal("Right Post-turn: ", newBearing.right);
 }
 
 void turnRight(int speed){
@@ -260,7 +262,7 @@ void setup(){
 
     leftMotor.begin(AFMS.getMotor(4));
     rightMotor.begin(AFMS.getMotor(1));
-    leftEncoder.begin(leftA, leftB, true);
+    leftEncoder.begin(leftA, leftB, true); // Some of the exploratory robots have them plugged in backwards, if one or two of the encoders are negative when they both move foward, adjust if its reversed or not.
     rightEncoder.begin(rightA, rightB, true);
 
     attachInterrupt(leftA, leftEncoderTick, RISING);
@@ -321,12 +323,10 @@ void loop(){
     float leftDist = leftEncoder.getDistance();
     float rightDist = rightEncoder.getDistance();
     
-    
 
     if (running){
 
-        if (frontRead < 60){
-            stopMotors();
+        if (frontRead < 40 && frontRead != 0){
             turnLeft(40);
         }
 
@@ -336,24 +336,30 @@ void loop(){
 
           if(leftRead + rightRead > maxDist || leftRead + rightRead < maxDist - 10){
             encoderCorrection = clamp(encoderCorrection, majorEncoderCorrection, -majorEncoderCorrection);
+          } else{
+            encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
           }
         
-          encoderCorrection = clamp(encoderCorrection, minorEncoderCorrection, -minorEncoderCorrection);
-          sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
           
+          if(leftRead > 160 || rightRead > 160){
+            sensorCorrection = 0;
+          } else{
+            sensorCorrection = clamp(sensorCorrection, minorSensorCorrection, -minorSensorCorrection);
+          }
           
-              
           driveLeftForward(leftSpeed - encoderCorrection - sensorCorrection);
           driveRightForward(rightSpeed + encoderCorrection + sensorCorrection);
-        
-            
+        /*
             blue.printVal("Left Distance: ", leftDist);
             blue.printVal("Right Distance: ", rightDist);
 
             
+            blue.printVal("Left Speed: ", leftMotor.getSpeed());
+            blue.printVal("Right Speed: ", rightMotor.getSpeed());
+        */  
+            blue.printVal("Left Reading: ", leftDist);
+            blue.printVal("Right Reading: ", rightDist);
 
-        Serial.println(leftDist);
-        Serial.println(rightDist);
     } else {
         leftMotor.stop();
         rightMotor.stop();
