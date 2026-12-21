@@ -15,7 +15,8 @@
 #define rightB 6 // 6
 
 
-#define TURNRADIUS 56.95
+constexpr double WHEELTRACK = 75;
+constexpr double TURNRADIUS = (WHEELTRACK * PI) / 4.0;
 #define DISTPERDEG 90.0 / 56.95
 
 // test zone 1
@@ -133,12 +134,13 @@ void turnStraight(int speed){
 
     Bearing initialBearing = getCurrentBearing();
 
+
     Bearing straight;
 
     straight.left = initialBearing.left - (initialBearing.left - initialBearing.right) / 2.0;
     straight.right = initialBearing.right + (initialBearing.left - initialBearing.right) / 2.0;
 
-    Bearing turnDistance = straight - bearing;
+    Bearing turnDistance = straight - initialBearing;
 
     if(turnDistance.left > 0){
         leftMotor.setSpeed(speed);
@@ -147,68 +149,74 @@ void turnStraight(int speed){
     if(turnDistance.right < 0){
         rightMotor.setSpeed(-speed);
     }
+
+    Bearing currentBearing;
+
+    while(1){
+        
+        currentBearing = getCurrentBearing();
+
+        blue.printVal("Left: ", currentBearing.left);
+        blue.printVal("Right: ", currentBearing.right);
+
+        if(abs(currentBearing.left - initialBearing.left) < abs(turnDistance.left)){
+            leftMotor.move();
+        } else{
+            leftMotor.stop();
+        }
+
+        if(abs(currentBearing.right - initialBearing.right) < abs(turnDistance.right)){
+            rightMotor.move();
+        } else{
+            rightMotor.stop();
+        }
+        
+        if(abs(currentBearing.left - initialBearing.left) >= abs(turnDistance.left) && abs(currentBearing.right - initialBearing.right) >= abs(turnDistance.right)){
+            break;
+        }
+    }
 }
 
 
 void turnRight(int speed){
 
+    turnStraight(40);
+
+    Serial.println("Turn Straight Works");
+
     Bearing initialBearing = getCurrentBearing();
 
-    blue.printVal("Initial Left: ", initialBearing.left);
-    blue.printVal("Initial Right: ", initialBearing.right);
-
-    Bearing directionBearing = {std::fmod(initialBearing.left, TURNRADIUS), std::fmod(initialBearing.right, TURNRADIUS)};
-
-    blue.printVal("Direction Left: ", directionBearing.left);
-    blue.printVal("Direction Right: ", directionBearing.right);
-
-    Bearing turnBearing = RIGHT90 - directionBearing;
-
-    blue.printVal("Left Turn Dist: ", turnBearing.left);
-    blue.printVal("Right Turn Dist: ", turnBearing.right);
-    
-    if(turnBearing.left >= 0){
-        // turn left wheel to to turn right
-        leftMotor.setSpeed(speed);
-    } else {
-        // turn left wheel to the left, so that we're aligned to the right at the end.
-        leftMotor.setSpeed(-speed);
-    }
-
-    if(turnBearing.right <= 0){
-        rightMotor.setSpeed(-speed);
-        
-    } else {
-        rightMotor.setSpeed(speed);
-    }
+    leftMotor.setSpeed(speed);
+    rightMotor.setSpeed(-speed);
 
     while(1){
         Bearing currentBearing = getCurrentBearing();
+
+        blue.printVal("Left: ", currentBearing.left);
+        blue.printVal("Right: ", currentBearing.right);
         
-        if(abs(currentBearing.left - initialBearing.left) < abs(turnBearing.left)){
+        if(abs(currentBearing.left - initialBearing.left) < abs(RIGHT90.left)){
             leftMotor.move();
         } else {
             leftMotor.stop();
         }
 
-        if(abs(currentBearing.right - initialBearing.right) < abs(turnBearing.right)){
+        if(abs(currentBearing.right - initialBearing.right) < abs(RIGHT90.right)){
             rightMotor.move();
         } else {
             rightMotor.stop();
         }
         
-        if(abs(currentBearing.left - initialBearing.left) >= turnBearing.left && abs(currentBearing.right - initialBearing.right) >= turnBearing.right){
+        if(abs(currentBearing.left - initialBearing.left) >= abs(RIGHT90.left) && abs(currentBearing.right - initialBearing.right) >= abs(RIGHT90.right)){
             break;
         }
     }
 
-    Bearing newBearing = getCurrentBearing() - turnBearing;
+    Bearing newBearing = getCurrentBearing() - RIGHT90;
 
     leftEncoder.setDistance(newBearing.left);
     rightEncoder.setDistance(newBearing.right);
 
-    blue.printVal("End Left: ", newBearing.left);
-    blue.printVal("End Right: ", newBearing.right);
 }
 
 
@@ -312,7 +320,8 @@ void loop(){
     }
 
     if (debugTurn){
-        turnRight(50);
+        Serial.println("Hey!");
+        turnRight(40);
         debugTurn = false;
     }
 

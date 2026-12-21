@@ -28,7 +28,7 @@ void turnRight(Bearing bearing);
 
 int main(){
 
-    Bearing testBearing = {-50, 20};
+    Bearing testBearing = {-2, -90};
 
     turnRight(testBearing);
 
@@ -59,6 +59,7 @@ Bearing turnStraight(Bearing bearing){
     }
 
     Bearing currentBearing = bearing;
+
 
 
     while(1){
