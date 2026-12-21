@@ -1,7 +1,7 @@
 #include "Adafruit_VL53L1X.h"
 
-#define SHUT_PIN 13
-#define SHUT_PIN2 12
+#define SHUT_PIN A2
+#define SHUT_PIN2 A0
 
 Adafruit_VL53L1X l1x = Adafruit_VL53L1X(SHUT_PIN);
 Adafruit_VL53L1X l1x2 = Adafruit_VL53L1X(SHUT_PIN2);
@@ -81,10 +81,10 @@ void loop(){
             return;
         }
 
-        Serial.print("Distance 1: ");
+        Serial.print("Left 1: ");
         Serial.println(distance1);
 
-        Serial.print("Distance 2: ");
+        Serial.print("Right 2: ");
         Serial.println(distance2);
         
 
