@@ -7,7 +7,7 @@ BLECharacteristic* Bluetooth::pRxCharacteristic = nullptr;
 
 
 void Bluetooth::blueSetup(){
-  BLEDevice::init("MKII");
+  BLEDevice::init("MkII");
   buttonQueue = xQueueCreate(16, sizeof(ButtonEvent));
 
   // Create the BLE Server
@@ -29,6 +29,7 @@ void Bluetooth::blueSetup(){
 
   // Start advertising
   pServer->getAdvertising()->start();
+  Serial.println("Started Advertizing");
 }
 
 void Bluetooth::printVal(String msg, float val){

@@ -7,7 +7,7 @@ BLECharacteristic* Bluetooth::pRxCharacteristic = nullptr;
 
 
 void Bluetooth::blueSetup(){
-  BLEDevice::init("UART Service");
+  BLEDevice::init("MkII");
   buttonQueue = xQueueCreate(16, sizeof(ButtonEvent));
 
   // Create the BLE Server

@@ -15,10 +15,8 @@
 #define rightB 6 // 6
 
 
-constexpr double WHEELTRACK = 75;
+constexpr double WHEELTRACK = 77.5;
 constexpr double TURNRADIUS = (WHEELTRACK * PI) / 4.0;
-#define DISTPERDEG 90.0 / 56.95
-
 // test zone 1
 
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
@@ -29,8 +27,6 @@ Motor rightMotor; // 1
 Adafruit_VL53L1X sensorPart1 = Adafruit_VL53L1X(LEFTSHUT);
 Adafruit_VL53L1X sensorPart2 = Adafruit_VL53L1X(RIGHTSHUT);
 Adafruit_VL53L1X sensorPart3 = Adafruit_VL53L1X(FRONTSHUT);
-
-
 
 Sensor leftSensor;
 Sensor rightSensor;
@@ -93,22 +89,11 @@ void driveRightBackward(int speed){
     rightMotor.move();
 }
 
-double encoderToDegree(double leftDist, double rightDist){
 
-    double degree = (leftDist - rightDist) * DISTPERDEG;
-
-    if(leftDist < rightDist){
-        degree *= -1;
-    }
-
-    return degree;
-}
 
 
 void turnLeft(int speed){
     turnStraight(speed);
-
-    Serial.println("Turn Straight Works");
 
     Bearing initialBearing = getCurrentBearing();
 
@@ -172,9 +157,6 @@ void turnStraight(int speed){
     while(1){
         
         currentBearing = getCurrentBearing();
-
-        blue.printVal("Left: ", currentBearing.left);
-        blue.printVal("Right: ", currentBearing.right);
 
         if(abs(currentBearing.left - initialBearing.left) < abs(turnDistance.left)){
             leftMotor.move();
@@ -322,6 +304,7 @@ bool debugSensors = false;
 
 void loop(){
 
+
     int input = blue.getButtonPressed();
 
     
@@ -338,8 +321,7 @@ void loop(){
 
     if (debugTurn){
         Serial.println("Hey!");
-        turnLeft(35);
-        turnStraight(35);
+        turnLeft(40);
         debugTurn = false;
     }
 
