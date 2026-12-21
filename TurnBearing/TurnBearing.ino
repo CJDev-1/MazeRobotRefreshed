@@ -106,25 +106,42 @@ double encoderToDegree(double leftDist, double rightDist){
 
 
 void turnLeft(int speed){
-    double initialLeftDist = leftEncoder.getDistance();
-    double initialRightDist = rightEncoder.getDistance();
+    turnStraight(speed);
 
-    leftEncoder.resetDistance();
-    rightEncoder.resetDistance();
+    Serial.println("Turn Straight Works");
+
+    Bearing initialBearing = getCurrentBearing();
 
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
-    
-    while(abs(leftEncoder.getDistance()) + abs(rightEncoder.getDistance()) < TURNRADIUS * 2.0){
-        leftMotor.move();
-        rightMotor.move();
+
+    while(1){
+        Bearing currentBearing = getCurrentBearing();
+
+        blue.printVal("Left: ", currentBearing.left);
+        blue.printVal("Right: ", currentBearing.right);
+        
+        if(abs(currentBearing.left - initialBearing.left) < abs(LEFT90.left)){
+            leftMotor.move();
+        } else {
+            leftMotor.stop();
+        }
+
+        if(abs(currentBearing.right - initialBearing.right) < abs(LEFT90.right)){
+            rightMotor.move();
+        } else {
+            rightMotor.stop();
+        }
+        
+        if(abs(currentBearing.left - initialBearing.left) >= abs(LEFT90.left) && abs(currentBearing.right - initialBearing.right) >= abs(LEFT90.right)){
+            break;
+        }
     }
 
-    double leftOffset = TURNRADIUS - abs(leftEncoder.getDistance());
-    double rightOffset = TURNRADIUS - rightEncoder.getDistance();
+    Bearing newBearing = getCurrentBearing() - LEFT90;
 
-    leftEncoder.setDistance(initialLeftDist - leftOffset);
-    rightEncoder.setDistance(initialRightDist - rightOffset);
+    leftEncoder.setDistance(newBearing.left);
+    rightEncoder.setDistance(newBearing.right);
 }
 
 void turnStraight(int speed){
@@ -180,7 +197,7 @@ void turnStraight(int speed){
 
 void turnRight(int speed){
 
-    turnStraight(40);
+    turnStraight(speed);
 
     Serial.println("Turn Straight Works");
 
@@ -321,7 +338,8 @@ void loop(){
 
     if (debugTurn){
         Serial.println("Hey!");
-        turnRight(40);
+        turnLeft(35);
+        turnStraight(35);
         debugTurn = false;
     }
 
