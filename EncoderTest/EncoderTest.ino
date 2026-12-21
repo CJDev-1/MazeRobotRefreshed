@@ -1,8 +1,8 @@
 
 #include <Adafruit_MotorShield.h>
 
-#define ENCODER_A   5
-#define ENCODER_B   9
+#define ENCODER_A   9
+#define ENCODER_B   10
 
 volatile int lastA = 0;
 

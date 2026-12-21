@@ -262,7 +262,7 @@ void setup(){
 
     leftMotor.begin(AFMS.getMotor(4));
     rightMotor.begin(AFMS.getMotor(1));
-    leftEncoder.begin(leftA, leftB, true); // Some of the exploratory robots have them plugged in backwards, if one or two of the encoders are negative when they both move foward, adjust if its reversed or not.
+    leftEncoder.begin(leftA, leftB, false); // Some of the exploratory robots have them plugged in backwards, if one or two of the encoders are negative when they both move foward, adjust if its reversed or not.
     rightEncoder.begin(rightA, rightB, true);
 
     attachInterrupt(leftA, leftEncoderTick, RISING);
@@ -387,8 +387,6 @@ void loop(){
 
 
     if (debugEncoders){
-        leftEncoder.resetDistance();
-        rightEncoder.resetDistance();
         blue.printVal("Left Distance: ", leftDist);
         blue.printVal("Right Distance: ", rightDist);
     }
