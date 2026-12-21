@@ -126,6 +126,30 @@ void turnLeft(int speed){
     rightEncoder.setDistance(initialRightDist - rightOffset);
 }
 
+void turnStraight(int speed){
+
+    leftMotor.setSpeed(-speed);
+    rightMotor.setSpeed(speed);
+
+    Bearing initialBearing = getCurrentBearing();
+
+    Bearing straight;
+
+    straight.left = initialBearing.left - (initialBearing.left - initialBearing.right) / 2.0;
+    straight.right = initialBearing.right + (initialBearing.left - initialBearing.right) / 2.0;
+
+    Bearing turnDistance = straight - bearing;
+
+    if(turnDistance.left > 0){
+        leftMotor.setSpeed(speed);
+    }
+
+    if(turnDistance.right < 0){
+        rightMotor.setSpeed(-speed);
+    }
+}
+
+
 void turnRight(int speed){
 
     Bearing initialBearing = getCurrentBearing();

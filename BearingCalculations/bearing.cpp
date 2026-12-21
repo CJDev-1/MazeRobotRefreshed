@@ -1,8 +1,10 @@
 
-#define TURNRADIUS 90
+#include <iostream>
+#include <math.h>
 
-constexpr Bearing RIGHT90 = {TURNRADIUS, -TURNRADIUS};
-constexpr Bearing LEFT90 = {-TURNRADIUS, TURNRADIUS};
+#define TURNRADIUS 90.0
+
+
 
 
 struct Bearing{
@@ -18,36 +20,101 @@ struct Bearing{
     } 
 };
 
+constexpr Bearing RIGHT90 = {TURNRADIUS, -TURNRADIUS};
+constexpr Bearing LEFT90 = {-TURNRADIUS, TURNRADIUS};
 
+Bearing turnStraight(Bearing bearing);
+void turnRight(Bearing bearing);
 
 int main(){
 
+    Bearing testBearing = {-50, 20};
 
+    turnRight(testBearing);
 
     return 0;
+}
+
+// calculate what the current bearing would be if it was straight, then calc where perfecet 90 would be by adding right90 bearing to it, then determine distance.
+
+
+Bearing turnStraight(Bearing bearing){
+
+    double leftAxis = -1.0;
+    double rightAxis = 1.0;
+
+    Bearing straight;
+
+    straight.left = bearing.left - (bearing.left - bearing.right) / 2.0;
+    straight.right = bearing.right + (bearing.left - bearing.right) / 2.0;
+
+    Bearing distanceBearing = straight - bearing;
+
+    if(distanceBearing.left > 0){
+        leftAxis = 1.0;
+    }
+
+    if (distanceBearing.right < 0){
+        rightAxis = -1.0;
+    }
+
+    Bearing currentBearing = bearing;
+
+
+    while(1){
+        
+        if(abs(currentBearing.left - bearing.left) < abs(distanceBearing.left)){
+            currentBearing.left += 1 * leftAxis;
+        }
+
+        if(abs(currentBearing.right - bearing.right) < abs(distanceBearing.right)){
+            currentBearing.right += 1 * rightAxis;
+        }
+        
+        if(abs(currentBearing.left - bearing.left) >= abs(distanceBearing.left) && abs(currentBearing.right - bearing.right) >= abs(distanceBearing.right)){
+            break;
+        }
+    }
+
+    std::cout << "Left Distance: " << currentBearing.left << "\nRight Distance: " << currentBearing.right << std::endl;
+
+    return currentBearing;
+
 }
 
 
 void turnRight(Bearing bearing){
 
-    // Make current bearing be difference between left and right, greater encoder is positive, lesser encoder one is negative
+    // Turn to straight, then turn right.
 
-    Bearing currentBearing;
-    currentBearing.left = std::fmod(bearing.left, TURNRADIUS); 
-    currentBearing.right = bearing.left % TURNRADIUS;
+    Bearing straightBearing = turnStraight(bearing);
 
-    Bearing turnBearing = RIGHT90 - currentBearing;
+    double leftAxis = 1.0;
+    double rightAxis = -1.0;
 
-    if(turnBearing.left >= 0){
-        // turn left wheel to to turn right
-    } else{
-        // turn left wheel to the left, so that we're aligned to the right at the end.
-    }
-
-    if(turnBearing.right <= 0){
-        // turn left wheel to to turn right
-    } else{
-        // turn left wheel to the left, so that we're aligned to the right at the end.
-    }
     
-}   
+    Bearing currentBearing = straightBearing;
+
+
+    
+    while(1){
+        
+        if(abs(currentBearing.left - straightBearing.left) < abs(RIGHT90.left)){
+            currentBearing.left += 1 * leftAxis;
+        }
+
+        if(abs(currentBearing.right - straightBearing.right) < abs(RIGHT90.right)){
+            currentBearing.right += 1 * rightAxis;
+        }
+        
+        if(abs(currentBearing.left - straightBearing.left) >= RIGHT90.left && abs(currentBearing.right - straightBearing.right) >= RIGHT90.right){
+            break;
+        }
+    }
+
+
+    Bearing newBearing = currentBearing - RIGHT90;
+
+    std::cout << "Left Distance: " << newBearing.left << "\nRight Distance: " << newBearing.right << std::endl;
+    
+}  
