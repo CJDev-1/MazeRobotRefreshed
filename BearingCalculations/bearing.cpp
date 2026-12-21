@@ -25,17 +25,19 @@ constexpr Bearing LEFT90 = {-TURNRADIUS, TURNRADIUS};
 
 Bearing turnStraight(Bearing bearing);
 void turnRight(Bearing bearing);
+void improvedTurnRight(Bearing bearing);
 
 int main(){
 
     Bearing testBearing = {-2, -90};
 
-    turnRight(testBearing);
+    improvedTurnRight(testBearing);
 
     return 0;
 }
 
 // calculate what the current bearing would be if it was straight, then calc where perfecet 90 would be by adding right90 bearing to it, then determine distance.
+
 
 
 Bearing turnStraight(Bearing bearing){
@@ -119,3 +121,43 @@ void turnRight(Bearing bearing){
     std::cout << "Left Distance: " << newBearing.left << "\nRight Distance: " << newBearing.right << std::endl;
     
 }  
+
+void improvedTurnRight(Bearing bearing){
+    // Turn to straight, then turn right.
+
+    double leftAxis = 1.0;
+    double rightAxis = -1.0;
+
+    Bearing straight;
+
+    straight.left = bearing.left - (bearing.left - bearing.right) / 2.0;
+    straight.right = bearing.right + (bearing.left - bearing.right) / 2.0;
+
+    Bearing next90 = straight + RIGHT90;
+
+    Bearing turnDistance = next90 - bearing;
+
+    Bearing currentBearing = bearing;
+    
+    while(1){
+        
+        if(abs(currentBearing.left - bearing.left) < abs(turnDistance.left)){
+            currentBearing.left += 1 * leftAxis;
+        }
+
+        if(abs(currentBearing.right - bearing.right) < abs(turnDistance.right)){
+            currentBearing.right += 1 * rightAxis;
+        }
+        
+        if(abs(currentBearing.left - bearing.left) >= turnDistance.left && abs(currentBearing.right - bearing.right) >= turnDistance.right){
+            break;
+        }
+    }
+
+
+    Bearing newBearing = currentBearing - turnDistance;
+
+    std::cout << "Left Distance: " << newBearing.left << "\nRight Distance: " << newBearing.right << std::endl;
+    
+
+}
