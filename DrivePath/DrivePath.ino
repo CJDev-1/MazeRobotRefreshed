@@ -16,6 +16,8 @@
 
 constexpr double WHEELTRACK = 76.25;
 constexpr double TURNRADIUS = (WHEELTRACK * PI) / 4.0;
+constexpr double TILEDIST = 254;
+constexpr double HALFTILE = TILEDIST / 2.0;
 
 // test zone 1
 
@@ -37,8 +39,8 @@ Sensor frontSensor;
 Encoder leftEncoder;
 Encoder rightEncoder;
 Bluetooth blue;
-
-
+double distance[] = {4.1, 1.6, 0.6};
+char turns[] = {'L', 'L', 'L'};
 
 struct Bearing{
     double left;
@@ -143,6 +145,11 @@ void turnStraight(int speed){
             break;
         }
     }
+}
+
+double getDistanceTraveled(Bearing lastTurn){
+    Bearing distanceBearing = getCurrentBearing() - lastTurn;
+    return (distanceBearing.left + distanceBearing.right) / 2.0;
 }
 
 
@@ -298,6 +305,7 @@ void setup(){
 }
 
 
+
 const int maxDist = 120, minDist = 120;
 
 int sensorCorrection = 0;
@@ -308,29 +316,26 @@ int minorEncoderCorrection = 5;
 int majorSensorCorrection = 20;
 int minorSensorCorrection = 10;
 
+
+
 int leftSpeed = 75;
 int rightSpeed = 75;
+int turnSpeed = 40;
+int idx = 0;
+Bearing lastTurn = {0, 0};
 bool running = false;
-bool debugEncoders = false;
-bool debugSensors = false;
 
-void loop(){
-
-    int leftRead = leftSensor.read();
-    int rightRead = rightSensor.read();
-    int frontRead = frontSensor.read();
-
-    float leftDist = leftEncoder.getDistance();
-    float rightDist = rightEncoder.getDistance();
-    
-
-    // The current turning and driving straight algorithm works as of now.
-
+void driveStraight(bool running){
     if (running){
 
-        if (frontRead < 40 && frontRead != 0){
-            turnLeft(40);
-        }
+        int leftRead = leftSensor.read();
+        int rightRead = rightSensor.read();
+    
+
+        float leftDist = leftEncoder.getDistance();
+        float rightDist = rightEncoder.getDistance();
+
+        
 
           encoderCorrection = (leftDist - rightDist) / 4;
           
@@ -367,6 +372,27 @@ void loop(){
         rightMotor.stop();
     }
     
+}
+
+
+void loop(){
+
+    int frontRead = frontSensor.read();
+
+    if (frontRead < 40 && frontRead != 0){
+        turnLeft(turnSpeed);
+    }
+    /* Working on drivePath, this commit is specifically to document that I can isolate drive straight to a function.
+    if(getDistanceTraveled(lastTurn) >= distance[idx]){
+        int distToMid = HALFTILE - (frontRead % TILEDIST);
+        while (distToMid > 5){
+            driveStraight(running);
+        }
+    }
+        */
+
+    // The current turning and driving straight algorithm works as of now.
+    driveStraight(running);
 
     int input = blue.getButtonPressed();
 
@@ -376,27 +402,6 @@ void loop(){
         rightEncoder.resetDistance();
     }
 
-    if(input == 1){
-        debugEncoders = !debugEncoders;
 
-    }
-
- 
-    if (input == 3){
-        debugSensors = !debugSensors;
-    }
-
-
-
-    if (debugEncoders){
-        blue.printVal("Left Distance: ", leftDist);
-        blue.printVal("Right Distance: ", rightDist);
-    }
-
-    if (debugSensors){
-        blue.printVal("Left Reading: ", leftRead);
-        blue.printVal("Right Reading: ", rightRead);
-    }
-    
 
 }
