@@ -16,8 +16,8 @@
 
 constexpr double WHEELTRACK = 76.25;
 constexpr double TURNRADIUS = (WHEELTRACK * PI) / 4.0;
-constexpr double TILEDIST = 254;
-constexpr double HALFTILE = TILEDIST / 2.0;
+constexpr int TILEDIST = 254;
+constexpr int MIDTILE = 40.0;
 
 // test zone 1
 
@@ -377,22 +377,35 @@ void driveStraight(bool running){
 
 void loop(){
 
-    int frontRead = frontSensor.read();
-
-    if (frontRead < 40 && frontRead != 0){
-        turnLeft(turnSpeed);
-    }
-    /* Working on drivePath, this commit is specifically to document that I can isolate drive straight to a function.
-    if(getDistanceTraveled(lastTurn) >= distance[idx]){
-        int distToMid = HALFTILE - (frontRead % TILEDIST);
+    if(getDistanceTraveled(lastTurn) >= (distance[idx] * TILEDIST)){
+        blue.println("Reached Distance!");
+        stopMotors();
+        
+        int frontRead = frontSensor.read();
+        int distToMid = MIDTILE - (frontRead % TILEDIST);
+        
         while (distToMid > 5){
+            frontRead = frontSensor.read();
+            distToMid = MIDTILE - (frontRead % TILEDIST); // approach middle, until we reach close enough to be considered in the middle.
             driveStraight(running);
         }
-    }
+        /*
+        if (turns[idx] == 'R'){ // We know we've reached the distance, and so now we must turn.
+            turnRight(turnSpeed);
+        } else {
+            turnLeft(turnSpeed);
+        }
         */
+        
+        lastTurn = getCurrentBearing(); 
+        idx++; // Since we know we've completed the distance and turn
+    } else {
+        driveStraight(running);
+    }
+   
 
     // The current turning and driving straight algorithm works as of now.
-    driveStraight(running);
+    
 
     int input = blue.getButtonPressed();
 
