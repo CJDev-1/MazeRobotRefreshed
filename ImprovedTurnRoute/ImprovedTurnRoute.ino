@@ -324,6 +324,8 @@ void loop(){
     float rightDist = rightEncoder.getDistance();
     
 
+    // The current turning and driving straight algorithm works as of now.
+
     if (running){
 
         if (frontRead < 40 && frontRead != 0){
