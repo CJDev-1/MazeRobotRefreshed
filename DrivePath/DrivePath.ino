@@ -39,7 +39,7 @@ Sensor frontSensor;
 Encoder leftEncoder;
 Encoder rightEncoder;
 Bluetooth blue;
-double distance[] = {4.1, 1.6, 0.6};
+double distance[] = {4, 2, 1};
 char turns[] = {'L', 'L', 'L'};
 
 struct Bearing{
@@ -103,15 +103,14 @@ void turnStraight(int speed){
 
     Bearing initialBearing = getCurrentBearing();
 
-
     Bearing straight;
 
     straight.left = initialBearing.left - (initialBearing.left - initialBearing.right) / 2.0;
     straight.right = initialBearing.right + (initialBearing.left - initialBearing.right) / 2.0;
 
 
-    blue.printVal("Left Straight: ", straight.left);
-    blue.printVal("Right Straight : ", straight.right);
+    //blue.printVal("Left Straight: ", straight.left);
+    //blue.printVal("Right Straight : ", straight.right);
 
     Bearing turnDistance = straight - initialBearing;
 
@@ -158,8 +157,8 @@ void turnLeft(int speed){
 
     Bearing initialBearing = getCurrentBearing();
     
-    blue.printVal("Left Pre-Turn: ", initialBearing.left);
-    blue.printVal("Right Pre-turn: ", initialBearing.right);
+    //blue.printVal("Left Pre-Turn: ", initialBearing.left);
+    //blue.printVal("Right Pre-turn: ", initialBearing.right);
 
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
@@ -170,7 +169,7 @@ void turnLeft(int speed){
         
         if(abs(currentBearing.left - initialBearing.left) < abs(LEFT90.left)){
             leftMotor.move();
-            blue.printVal("Left During Turn: ", currentBearing.left);
+            //blue.printVal("Left During Turn: ", currentBearing.left);
         } else {
             leftMotor.stop();
         }
@@ -191,8 +190,8 @@ void turnLeft(int speed){
     leftEncoder.setDistance(newBearing.left);
     rightEncoder.setDistance(newBearing.right);
 
-    blue.printVal("Left Post-Turn: ", newBearing.left);
-    blue.printVal("Right Post-turn: ", newBearing.right);
+    //blue.printVal("Left Post-Turn: ", newBearing.left);
+    //blue.printVal("Right Post-turn: ", newBearing.right);
 }
 
 void turnRight(int speed){
@@ -209,8 +208,8 @@ void turnRight(int speed){
     while(1){
         Bearing currentBearing = getCurrentBearing();
 
-        blue.printVal("Left: ", currentBearing.left);
-        blue.printVal("Right: ", currentBearing.right);
+        //blue.printVal("Left: ", currentBearing.left);
+        //blue.printVal("Right: ", currentBearing.right);
         
         if(abs(currentBearing.left - initialBearing.left) < abs(RIGHT90.left)){
             leftMotor.move();
@@ -363,9 +362,10 @@ void driveStraight(bool running){
             
             blue.printVal("Left Speed: ", leftMotor.getSpeed());
             blue.printVal("Right Speed: ", rightMotor.getSpeed());
-        */  
+         
             blue.printVal("Left Reading: ", leftDist);
             blue.printVal("Right Reading: ", rightDist);
+            */ 
 
     } else {
         leftMotor.stop();
@@ -379,23 +379,31 @@ void loop(){
 
     if(getDistanceTraveled(lastTurn) >= (distance[idx] * TILEDIST)){
         blue.println("Reached Distance!");
+
         stopMotors();
-        
+        turnStraight(turnSpeed);
+        turnStraight(turnSpeed);
+        delay(500);
+
         int frontRead = frontSensor.read();
-        int distToMid = MIDTILE - (frontRead % TILEDIST);
         
-        while (distToMid > 5){
-            frontRead = frontSensor.read();
-            distToMid = MIDTILE - (frontRead % TILEDIST); // approach middle, until we reach close enough to be considered in the middle.
+        int distFromTile = (frontRead % TILEDIST);
+
+        blue.printVal("Distance From Tile: ", distFromTile);
+        blue.printVal("Front Sensor Reading: ", frontRead);
+        
+        while (distFromTile > 40){
+            distFromTile = (frontSensor.read() % TILEDIST);
+             // approach middle, until we reach close enough to be considered in the middle.
             driveStraight(running);
         }
-        /*
+        
         if (turns[idx] == 'R'){ // We know we've reached the distance, and so now we must turn.
             turnRight(turnSpeed);
         } else {
             turnLeft(turnSpeed);
         }
-        */
+    
         
         lastTurn = getCurrentBearing(); 
         idx++; // Since we know we've completed the distance and turn
@@ -414,7 +422,6 @@ void loop(){
         leftEncoder.resetDistance();
         rightEncoder.resetDistance();
     }
-
 
 
 }
