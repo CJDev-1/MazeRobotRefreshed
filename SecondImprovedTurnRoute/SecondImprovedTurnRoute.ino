@@ -105,11 +105,7 @@ void turnStraight(int speed){
     Bearing straight;
 
     straight.left = initialBearing.left - (initialBearing.left - initialBearing.right) / 2.0;
-    straight.right = initialBearing.right + (initialBearing.left - initialBearing.right) / 2.0;
-
-
-    blue.printVal("Left Straight: ", straight.left);
-    blue.printVal("Right Straight : ", straight.right);
+    straight.right = initialBearing.right + (initialBearing.left - initialBearing.right) / 2.0;;
 
     Bearing turnDistance = straight - initialBearing;
 
@@ -150,9 +146,6 @@ void turnLeft(int speed){
     turnStraight(speed);
 
     Bearing initialBearing = getCurrentBearing();
-    
-    blue.printVal("Left Pre-Turn: ", initialBearing.left);
-    blue.printVal("Right Pre-turn: ", initialBearing.right);
 
     leftMotor.setSpeed(-speed);
     rightMotor.setSpeed(speed);
@@ -184,15 +177,11 @@ void turnLeft(int speed){
     leftEncoder.setDistance(newBearing.left);
     rightEncoder.setDistance(newBearing.right);
 
-    blue.printVal("Left Post-Turn: ", newBearing.left);
-    blue.printVal("Right Post-turn: ", newBearing.right);
 }
 
 void turnRight(int speed){
 
     turnStraight(speed);
-
-    Serial.println("Turn Straight Works");
 
     Bearing initialBearing = getCurrentBearing();
 
@@ -359,8 +348,8 @@ void loop(){
             blue.printVal("Left Speed: ", leftMotor.getSpeed());
             blue.printVal("Right Speed: ", rightMotor.getSpeed());
         */  
-            blue.printVal("Left Reading: ", leftDist);
-            blue.printVal("Right Reading: ", rightDist);
+            blue.printVal("Left Reading: ", leftRead);
+            blue.printVal("Right Reading: ", rightRead);
 
     } else {
         leftMotor.stop();
