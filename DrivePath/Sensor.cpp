@@ -25,6 +25,8 @@ void Sensor::begin(Adafruit_VL53L1X* sense, int address){
         delay(500);
     }
 
+    sensor->VL53L1X_SetROI(4, 4);
+
 
     if (!sensor->startRanging()) {
         Serial.print(F("Couldn't start ranging: "));
